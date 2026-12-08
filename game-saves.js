@@ -7,6 +7,7 @@ const validMap = (value, check) => isObject(value) && Object.values(value).every
 const fields = (value, names, check) => names.every(name => check(value[name]));
 const boardSizes = [4, 6, 8];
 const stoneModes = ["normal", "hard", "heaven", "hell"];
+const rockKey = "oneTapRockSaveV4";
 const rockBackup = "oneTapRockSaveV2";
 const iwawariKey = "iwawari-rpg:/iwawari-rpg/:save";
 
@@ -98,6 +99,25 @@ const stoneRpg = objectSave(value => value.version === 1
   && typeof value.sound === "boolean" && integer(value.volume) && value.volume <= 100
   && ["training", "idle"].includes(value.tab));
 
+function readStoneRpgForDisplay(read) {
+  const raw = read(iwawariKey);
+  let primary;
+  let failure;
+  if (raw !== null) {
+    try {
+      primary = JSON.parse(raw);
+      return stoneRpg(primary);
+    } catch (error) {
+      if (primary?.version !== undefined && primary.version !== 1) throw error;
+      failure = error;
+    }
+  }
+  const previous = read(iwawariKey + ":previous");
+  if (previous !== null) return stoneRpg(JSON.parse(previous));
+  if (failure) throw failure;
+  return null;
+}
+
 const puzzle = objectSave(value => boardSizes.includes(value.selectedSize)
   && isObject(value.modes) && boardSizes.every(size => {
     const mode = value.modes[size];
@@ -116,32 +136,83 @@ const clicker = objectSave(value => value.version === undefined || [1, 2].includ
 const marimo = objectSave(value => fields(value, ["elapsedSeconds", "marimoSizeMm", "tapCount"], integer)
   && value.marimoSizeMm >= 10);
 
+function duration(seconds) {
+  const hours = Math.floor(seconds / 3600).toLocaleString("ja-JP");
+  const pad = value => String(value).padStart(2, "0");
+  return `${hours}時間${pad(Math.floor(seconds / 60) % 60)}分${pad(seconds % 60)}秒`;
+}
+
 export const otherSaves = new Map([
-  ["iwawari-rpg", multiSave({ [iwawariKey]: stoneRpg, [iwawariKey + ":previous"]: stoneRpg },
-    { lock: iwawariKey + ":player" })],
+  ["iwawari-rpg", multiSave({ [iwawariKey]: stoneRpg, [iwawariKey + ":previous"]: stoneRpg }, {
+    lock: iwawariKey + ":player",
+    readForDisplay: readStoneRpgForDisplay,
+    summary: save => [["累計タップ数", BigInt(save.taps), "回"], ["倒したゴーレム数", BigInt(save.kills), "体"]],
+  })],
   ["chokusen", singleSave("chokusen-kyori-log-state-v1", distanceLog, {
+    summary: save => [["累計直線距離", Math.round(save.totalMeters), "m"]],
     beforeRestore(raw) {
       if (raw !== null && JSON.parse(raw).pending != null) {
         throw new Error("「直線距離ログ。」で計測中です。終了地点を記録してから復元してください。");
       }
     },
   })],
-  ["yurutto2048", singleSave("yurutto2048_save_v1", puzzle)],
+  ["yurutto2048", singleSave("yurutto2048_save_v1", puzzle, {
+    summary(save) {
+      const maxTile = Math.max(...boardSizes.map(size =>
+        Math.max(save.stats.modes[size].maxTile, ...save.modes[size].board.flat())));
+      const total = boardSizes.reduce((sum, size) => sum + save.stats.modes[size].totalScore, 0);
+      return [["最大の数字", maxTile], ["合計スコア", total]];
+    },
+  })],
   ["chikalog", singleSave("chikalog_save_v1", objectSave(value => value.version === 1
     && fields(value, ["power", "maxFloor", "totalMinutes"], integer)
     && Array.isArray(value.logs) && value.logs.length <= 10
-    && (value.adventure === null || isObject(value.adventure))))],
+    && (value.adventure === null || isObject(value.adventure))), {
+    summary: save => [["戦闘力", save.power], ["最大到達階層", save.maxFloor, "階"]],
+  })],
   ["houchi-kouseki", singleSave("houchiOreClockSave_v1", objectSave(value => value.version === 1
     && integer(value.totalSeconds) && validMap(value.ores, integer)
-    && Array.isArray(value.logs) && value.logs.length <= 3 && value.logs.every(log => typeof log === "string")))],
-  ["houchi-tokei", singleSave("houchi_clock_data_v1", timer)],
+    && Array.isArray(value.logs) && value.logs.length <= 3 && value.logs.every(log => typeof log === "string")), {
+    summary(save) {
+      const counts = Object.values(save.ores);
+      const ores = counts.length ? counts.reduce((sum, value) => sum + value, 0) : null;
+      return [["採掘数（合計）", ores, "個"], ["累計の放置時間", duration(save.totalSeconds)]];
+    },
+  })],
+  ["houchi-tokei", singleSave("houchi_clock_data_v1", timer, {
+    summary: save => [["累計の放置時間", duration(integer(save.totalSeconds)
+      ? save.totalSeconds : Math.floor(save.totalMs / 1000))]],
+  })],
   ["tashizan-clicker", singleSave("addition-clicker-save-v1", value => {
     const checked = clicker(value);
     requireData(integer(checked.totalScore) || validMap(checked.modeScores, integer));
     return checked;
+  }, {
+    summary(save) {
+      const modes = ["addition", "reverse", "mixed"].map(mode => save.modeScores?.[mode]);
+      const total = integer(save.totalScore) ? save.totalScore
+        : modes.every(integer) ? modes.reduce((sum, score) => sum + score, 0) : null;
+      const solved = save.stats?.solvedCount;
+      return [["累計スコア", total], ["計算した回数", integer(solved) ? solved : null, "回"]];
+    },
   })],
-  ["ishikorotsumutsumu", singleSave("ishikoro-tsumutsumu-save-v1", stoneStack)],
-  ["time-marimo", singleSave("timeMarimoSave_v1", marimo)],
-  ["VoidPunchRPG", multiSave({ vp_kills: rpgCounter, vp_quests: rpgCounter, vp_seconds: rpgCounter })],
-  ["iwakudaki", multiSave({ oneTapRockSaveV4: rockState, [rockBackup]: rockState })],
+  ["ishikorotsumutsumu", singleSave("ishikoro-tsumutsumu-save-v1", stoneStack, {
+    summary(save) {
+      const scores = stoneModes.map(mode => save.highscores[mode]).filter(integer);
+      return [["ハイスコア（全モード）", scores.length ? Math.max(...scores) : null, "個"]];
+    },
+  })],
+  ["time-marimo", singleSave("timeMarimoSave_v1", marimo, {
+    summary: save => [["まりもの大きさ", save.marimoSizeMm, "mm"], ["タップした回数", save.tapCount, "回"]],
+  })],
+  ["VoidPunchRPG", multiSave({ vp_kills: rpgCounter, vp_quests: rpgCounter, vp_seconds: rpgCounter }, {
+    summary: save => [["倒した敵の数", save.vp_kills, "体"], ["クリアした依頼の数", save.vp_quests, "件"]],
+  })],
+  ["iwakudaki", multiSave({ [rockKey]: rockState, [rockBackup]: rockState }, {
+    summary(save) {
+      const current = save[rockKey];
+      const record = current?.rocks ? current : save[rockBackup] ?? current;
+      return [["壊した岩", record.rocks, "個"]];
+    },
+  })],
 ]);

@@ -41,6 +41,11 @@ function record(label, value) {
   return box;
 }
 
+function recordValue(value, unit) {
+  const text = typeof value === "string" ? value : formatter.format(value);
+  return unit ? `${text} ${unit}` : text;
+}
+
 function selectWork(work) {
   selection = work;
   renderWorks();
@@ -54,13 +59,10 @@ function renderWorks() {
   heading.id = "selected-title";
   heading.tabIndex = -1;
   const content = [heading, textElement("p", selection.description)];
-  if (selectedSave.stats) {
+  if (selectedSave.stats?.length) {
     const grid = document.createElement("dl");
     grid.className = "record-grid";
-    grid.append(
-      record("累計飛距離", formatter.format(selectedSave.stats.distance) + " m"),
-      record("最高得点", formatter.format(selectedSave.stats.best) + " 点"),
-    );
+    grid.append(...selectedSave.stats.map(([label, value, unit]) => record(label, recordValue(value, unit))));
     content.push(grid);
   } else if (selectedSave.reason) {
     content.push(textElement("p", selectedSave.reason));
@@ -79,7 +81,22 @@ function renderWorks() {
     icon.setAttribute("aria-hidden", "true");
     button.type = "button";
     button.setAttribute("aria-pressed", String(work.id === selection.id));
-    button.append(icon, textElement("span", work.title, "work-name"));
+    const entry = document.createElement("span");
+    entry.className = "work-entry";
+    entry.append(textElement("span", work.title, "work-name"));
+    const { stats } = work === selection ? selectedSave : readWork(work);
+    if (stats?.length) {
+      const records = document.createElement("span");
+      records.className = "work-records";
+      for (const [label, value, unit] of stats) {
+        const stat = document.createElement("span");
+        stat.className = "work-stat";
+        stat.append(textElement("span", label), " ", textElement("strong", recordValue(value, unit)));
+        records.append(stat);
+      }
+      entry.append(records);
+    }
+    button.append(icon, entry);
     button.addEventListener("click", () => selectWork(work));
     item.append(button);
     return item;

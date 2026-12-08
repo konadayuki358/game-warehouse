@@ -9,12 +9,20 @@ const FORMAT = "konadayuki.game-warehouse";
 export const maxFileBytes = 1024 * 1024;
 
 const chabudaiId = "chabudai-dopaa";
+const chabudaiKey = "chabudai-dopaa.save.v1";
 const counterFields = ["throws", "taps", "items", "distance", "scoreTotal", "scoreBest"];
 const collections = ["men", "cats", "women", "students", "bikes", "ufos"];
 const chabudaiFields = [...counterFields, "playMs", "records", "sound", ...collections];
 
-const chabudai = singleSave("chabudai-dopaa.save.v1", validateChabudai, {
-  summary: save => ({ distance: save.distance, best: save.scoreBest }),
+const chabudai = singleSave(chabudaiKey, validateChabudai, {
+  readForDisplay(read) {
+    const raw = read(chabudaiKey);
+    if (raw === null) return null;
+    const save = JSON.parse(raw);
+    validateChabudai(save, false);
+    return save;
+  },
+  summary: save => [["累計飛距離", save.distance, "m"], ["最高得点", save.scoreBest, "点"]],
 });
 
 const adapters = new Map([[chabudaiId, chabudai], ...otherSaves]);
@@ -142,10 +150,10 @@ export function readWork(work) {
   const adapter = gameAdapter(work.id);
   if (!adapter) return { reason: "作品と同じサイトで倉庫を開くと記録を引き継げます。" };
   try {
-    const data = adapter.collect(key => readGame(work.id, key));
-    return data === null
-      ? {}
-      : { stats: adapter.summary?.(data) };
+    const read = key => readGame(work.id, key);
+    const data = adapter.readForDisplay ? adapter.readForDisplay(read) : adapter.collect(read);
+    if (data === null || !adapter.summary) return {};
+    return { stats: adapter.summary(data).filter(([, value]) => value != null) };
   } catch {
     return { reason: "現在の保存データを読み取れませんでした。" };
   }

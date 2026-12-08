@@ -116,7 +116,11 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 .work-list button[aria-pressed="true"] { border-color: #a67552; background: #4b322c; }
 .work-icon { flex: none; width: 1.5em; text-align: center; }
-.work-name { flex: 1; font-weight: 650; line-height: 1.3; font-size: .92rem; min-width: 0; overflow-wrap: anywhere; }
+.work-entry { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.work-name { display: block; font-weight: 650; line-height: 1.3; font-size: .92rem; }
+.work-records { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; }
+.work-stat { min-width: 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.work-stat strong { color: #ffe3a8; font-variant-numeric: tabular-nums; }
 .primary-button, .secondary-button {
   min-height: 44px; padding: 7px 13px; border: 1px solid transparent; border-radius: 7px;
   display: inline-flex; text-align: center; align-items: center; justify-content: center; font-weight: 750;
