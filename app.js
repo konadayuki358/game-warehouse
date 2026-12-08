@@ -9,9 +9,13 @@ import {
 const $ = id => document.getElementById(id);
 const dialog = $("console");
 const tabs = [$("works-tab"), $("save-tab")];
+const worksPane = $("works-pane");
+const workList = $("work-list");
 const review = $("import-review");
 const formatter = new Intl.NumberFormat("ja-JP");
-let selection = works[0];
+let openWork = null;
+let spaceBefore = 0;
+let spaceAfter = 0;
 let pending = null;
 let restoring = false;
 let bubbleTimer;
@@ -46,63 +50,99 @@ function recordValue(value, unit) {
   return unit ? `${text} ${unit}` : text;
 }
 
-function selectWork(work) {
-  selection = work;
-  renderWorks();
-  $("works-pane").scrollTop = 0;
-  $("selected-title").focus({ preventScroll: true });
-}
+function createWorkRow(work) {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  const icon = textElement("span", work.icon, "work-icon");
+  icon.setAttribute("aria-hidden", "true");
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", `work-detail-${work.id}`);
 
-function renderWorks() {
-  const selectedSave = readWork(selection);
-  const heading = textElement("h3", selection.title);
-  heading.id = "selected-title";
-  heading.tabIndex = -1;
-  const content = [heading, textElement("p", selection.description)];
-  if (selectedSave.stats?.length) {
-    const grid = document.createElement("dl");
-    grid.className = "record-grid";
-    grid.append(...selectedSave.stats.map(([label, value, unit]) => record(label, recordValue(value, unit))));
-    content.push(grid);
-  } else if (selectedSave.reason) {
-    content.push(textElement("p", selectedSave.reason));
-  }
-  const action = textElement("a", selection.category === "配布" ? "配布ページを開く" : "遊ぶ", "primary-button");
-  action.href = selection.url;
+  const entry = document.createElement("span");
+  entry.className = "work-entry";
+  const title = textElement("span", work.title, "work-name");
+  title.id = `work-name-${work.id}`;
+  const records = document.createElement("span");
+  records.className = "work-records";
+  records.hidden = true;
+  entry.append(title, records);
+  button.append(icon, entry);
+
+  const detail = document.createElement("div");
+  detail.className = "work-detail";
+  detail.id = `work-detail-${work.id}`;
+  detail.setAttribute("role", "group");
+  detail.setAttribute("aria-labelledby", title.id);
+  detail.hidden = true;
+  const reason = document.createElement("p");
+  const grid = document.createElement("dl");
+  grid.className = "record-grid";
+  const action = textElement("a", work.category === "配布" ? "配布ページを開く" : "遊ぶ", "primary-button");
+  action.href = work.url;
   if (!preview) action.target = "_blank";
   action.rel = "noopener noreferrer";
-  content.push(action);
-  $("work-detail").replaceChildren(...content);
+  detail.append(textElement("p", work.description), grid, reason, action);
+  item.append(button, detail);
 
-  const list = works.map(work => {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    const icon = textElement("span", work.icon, "work-icon");
-    icon.setAttribute("aria-hidden", "true");
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(work.id === selection.id));
-    const entry = document.createElement("span");
-    entry.className = "work-entry";
-    entry.append(textElement("span", work.title, "work-name"));
-    const { stats } = work === selection ? selectedSave : readWork(work);
-    if (stats?.length) {
-      const records = document.createElement("span");
-      records.className = "work-records";
-      for (const [label, value, unit] of stats) {
-        const stat = document.createElement("span");
-        stat.className = "work-stat";
-        stat.append(textElement("span", label), " ", textElement("strong", recordValue(value, unit)));
-        records.append(stat);
-      }
-      entry.append(records);
-    }
-    button.append(icon, entry);
-    button.addEventListener("click", () => selectWork(work));
-    item.append(button);
-    return item;
-  });
-  $("work-list").replaceChildren(...list);
+  const row = { work, item, button, detail, records, grid, reason };
+  button.addEventListener("click", () => toggleWork(row));
+  return row;
 }
+
+const workRows = works.map(createWorkRow);
+workList.append(...workRows.map(row => row.item));
+
+function renderWorks() {
+  for (const { work, records, grid, reason } of workRows) {
+    const saved = readWork(work);
+    const stats = (saved.stats ?? []).map(([label, value, unit]) => [label, recordValue(value, unit)]);
+    records.replaceChildren(...stats.map(([label, value]) => {
+      const stat = document.createElement("span");
+      stat.className = "work-stat";
+      stat.append(textElement("span", label), " ", textElement("strong", value));
+      return stat;
+    }));
+    grid.replaceChildren(...stats.map(([label, value]) => record(label, value)));
+    records.hidden = stats.length === 0;
+    grid.hidden = records.hidden;
+    reason.textContent = saved.reason ?? "";
+    reason.hidden = !saved.reason;
+  }
+}
+
+function setWorkOpen(row, expanded) {
+  row.button.setAttribute("aria-expanded", String(expanded));
+  row.detail.hidden = !expanded;
+}
+
+function setWorksScroll(position) {
+  // Keep room to preserve the tapped heading even at either end of the list.
+  const style = getComputedStyle(worksPane);
+  const height = workList.getBoundingClientRect().height + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const before = Math.max(0, -position);
+  const after = position > 0 ? Math.max(0, Math.ceil(position + worksPane.clientHeight - height)) : 0;
+  if (before !== spaceBefore) worksPane.style.setProperty("--works-space-before", `${before}px`);
+  if (after !== spaceAfter) worksPane.style.setProperty("--works-space-after", `${after}px`);
+  spaceBefore = before;
+  spaceAfter = after;
+  worksPane.scrollTop = Math.max(0, position);
+}
+
+function toggleWork(row) {
+  const top = row.button.getBoundingClientRect().top;
+  if (openWork) setWorkOpen(openWork, false);
+  openWork = openWork === row ? null : row;
+  if (openWork) setWorkOpen(openWork, true);
+  const movement = row.button.getBoundingClientRect().top - top;
+  setWorksScroll(worksPane.scrollTop + movement - spaceBefore);
+}
+
+worksPane.addEventListener("scroll", () => {
+  if (dialog.open && !worksPane.hidden && (spaceBefore || spaceAfter)) {
+    setWorksScroll(worksPane.scrollTop - spaceBefore);
+  }
+}, { passive: true });
 
 function activateTab(tab, focus = false) {
   for (const button of tabs) {
@@ -179,11 +219,13 @@ const room = installRoom({
     if (object === "closet") showBubble("準備中");
     if (object === "console") {
       $("room-bubble").hidden = true;
+      if (openWork) setWorkOpen(openWork, false);
+      openWork = null;
       renderWorks();
       refreshBackupLink();
       activateTab(tabs[0]);
       dialog.showModal();
-      $("works-pane").scrollTop = 0;
+      setWorksScroll(0);
       tabs[0].focus();
     }
   },
