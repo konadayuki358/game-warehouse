@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211518">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ゆき作ゲーム倉庫(仮)</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="warehouse">
+    <header class="masthead">
+      <span class="masthead-icon" aria-hidden="true"><i></i></span>
+      <h1>ゆき作ゲーム倉庫<span>(仮)</span></h1>
+    </header>
+
+    <section class="room" id="room" aria-label="ゲーム倉庫の部屋" aria-describedby="room-help">
+      <div class="room-layer" id="room-layer">
+        <img class="room-art" src="./assets/room-compact-entry-mat.webp" alt="" draggable="false" fetchpriority="high" width="1347" height="1167">
+        <span class="door-sign" aria-hidden="true">アプデを<br>待ってね</span>
+        <button class="hotspot television" type="button" data-object="console" aria-label="テレビとゲーム機"></button>
+        <button class="hotspot doorway" type="button" data-object="door" aria-label="扉・アプデを待ってね"></button>
+        <button class="hotspot wardrobe" type="button" data-object="closet" aria-label="クローゼット"></button>
+        <span id="target-ring" class="target-ring" hidden aria-hidden="true"></span>
+        <canvas id="avatar" class="avatar" width="30" height="33" aria-hidden="true"></canvas>
+      </div>
+      <p class="room-bubble" id="room-bubble" role="status" hidden></p>
+    </section>
+
+    <p id="room-help" class="room-help">
+      <span>床をタップして移動</span><span class="help-dot" aria-hidden="true"></span><span>ゲーム機をタップして作品を選ぶ</span>
+    </p>
+    <noscript><p class="script-note">遊ぶには JavaScript を有効にしてください。</p></noscript>
+  </main>
+
+  <dialog id="console" class="panel" aria-labelledby="console-title">
+    <div class="panel-head">
+      <h2 id="console-title">ゲーム機</h2>
+      <form method="dialog"><button class="close-button" type="submit" aria-label="閉じる">×</button></form>
+    </div>
+    <div class="panel-tabs" role="tablist" aria-label="ゲーム機の機能">
+      <button id="works-tab" role="tab" aria-selected="true" aria-controls="works-pane" type="button">作品一覧</button>
+      <button id="save-tab" role="tab" aria-selected="false" aria-controls="save-pane" tabindex="-1" type="button">セーブ・ロード</button>
+    </div>
+
+    <section class="panel-content" id="works-pane" role="tabpanel" aria-labelledby="works-tab">
+      <div id="work-detail" class="work-detail"></div>
+      <ul id="work-list" class="work-list" aria-label="公開作品"></ul>
+    </section>
+
+    <section class="panel-content" id="save-pane" role="tabpanel" aria-labelledby="save-tab" hidden>
+      <p id="save-description" class="save-description"></p>
+      <div class="save-actions">
+        <button class="primary-button" id="export-save" type="button">まとめてセーブ</button>
+        <button class="secondary-button" id="choose-save" type="button">まとめてロード</button>
+        <input id="save-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="import-review" id="import-review" hidden>
+        <h3 id="import-title" tabindex="-1">復元するデータ</h3>
+        <ul id="import-summary"></ul>
+        <p id="import-note"></p>
+        <div class="review-actions">
+          <button class="primary-button" id="apply-save" type="button">復元する</button>
+          <button class="secondary-button" id="cancel-load" type="button">キャンセル</button>
+        </div>
+      </div>
+      <p id="save-message" role="status" aria-live="polite" hidden></p>
+      <button id="download-backup" class="text-button" type="button" hidden>復元前のバックアップを保存</button>
+    </section>
+  </dialog>
+</body>
+</html>

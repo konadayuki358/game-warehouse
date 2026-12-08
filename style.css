@@ -1,0 +1,143 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #f7e8d4;
+  background: #211518;
+  --ink: #f7e8d4;
+  --muted: #d9c0ab;
+  --surface: #382528;
+  --edge: #755044;
+  --gold: #f4cb79;
+  --teal: #ade3ce;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-width: 280px; min-height: 100svh; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; cursor: pointer; color: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: default; }
+.warehouse {
+  width: min(100%, 608px);
+  margin-inline: auto;
+  padding: max(26px, env(safe-area-inset-top)) clamp(10px, 3vw, 20px) max(22px, env(safe-area-inset-bottom));
+}
+.masthead { display: flex; align-items: center; gap: 12px; padding: 0 5px; margin: 0 0 19px; }
+.masthead h1 { margin: 0; font-size: clamp(23px, 5.7vw, 33px); line-height: 1.18; letter-spacing: .035em; }
+.masthead h1 span { font-size: .64em; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.masthead-icon {
+  display: grid; place-items: center; width: 35px; height: 35px; flex: none;
+  border: 1px solid #805640; border-radius: 9px; background: #432c25;
+}
+.masthead-icon i { display: block; width: 18px; height: 13px; border: 2px solid #f4cb79; border-radius: 4px; position: relative; }
+.masthead-icon i::before { content: ""; position: absolute; inset: auto 3px -5px; border-bottom: 2px solid #f4cb79; }
+.room {
+  aspect-ratio: 1383 / 1200;
+  position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
+  border-radius: 11px; background: #2c1c1f;
+  touch-action: manipulation; user-select: none;
+}
+.room-layer { position: absolute; top: calc(-100% * 362 / 1200); width: 100%; height: 128%; }
+.room-art {
+  position: absolute; top: calc(100% * 362 / 1536); width: 100%; height: 78.125%;
+  display: block; pointer-events: none;
+}
+.door-sign {
+  position: absolute; left: 50.037%; top: 45.794%; transform: translate(-50%, -50%);
+  width: 9.4%; aspect-ratio: 2.25; display: grid; align-content: center; z-index: 1;
+  border: 1px solid #955936; border-radius: 18%; color: #45291b; background: #f3cc90;
+  text-align: center; font-size: clamp(6px, 2cqw, 12px); font-weight: 800; line-height: 1.02;
+  box-shadow: inset 0 0 0 1px #ffdfaa, 0 1px 2px #5935208c;
+  pointer-events: none;
+}
+.hotspot {
+  position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; touch-action: manipulation;
+}
+.hotspot:focus-visible { outline-offset: -4px; }
+.television { left: 14.328%; top: 49.342%; width: 16.184%; height: 18.276%; }
+.doorway { left: 43.578%; top: 40.773%; width: 12.992%; height: 18.678%; }
+.wardrobe { left: 69.339%; top: 46.999%; width: 16.481%; height: 20.418%; }
+.avatar {
+  position: absolute; width: 13.75%; height: auto; aspect-ratio: 30 / 33;
+  /* The planted sole is at row 30 of the 33-pixel canvas. */
+  z-index: 2; transform: translate(-50%, calc(-100% * 30 / 33));
+  image-rendering: pixelated; pointer-events: none;
+}
+.target-ring {
+  position: absolute; z-index: 1; transform: translate(-50%, -50%);
+  width: 3.7%; height: 1.4%; border: 2px solid #fff2b0; border-radius: 50%;
+  background: #f8cf745d; box-shadow: 0 0 4px #ffdd89; pointer-events: none;
+}
+.room-bubble {
+  position: absolute; z-index: 4; inset: auto 50% 4.5% auto;
+  transform: translateX(50%); margin: 0; padding: 8px 14px;
+  max-width: 90%; width: max-content; text-align: center; border-radius: 7px;
+  color: #2a1a16; background: #ffe9bd; box-shadow: 0 2px 9px #2115189c; font-weight: 700;
+  pointer-events: none;
+}
+.room-help {
+  display: flex; justify-content: center; align-items: center; gap: 7px 10px; flex-wrap: wrap;
+  text-align: center; margin: 14px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.55;
+}
+.help-dot { width: 4px; height: 4px; background: #b98c64; border-radius: 50%; }
+.script-note { margin: 12px 0 0; color: var(--teal); font-size: .84rem; text-align: center; }
+body:has(dialog[open]) { overflow: hidden; }
+.panel {
+  position: fixed; inset: auto 0 0; padding: 0; margin: 0 auto;
+  width: min(100%, 560px); max-width: 100%; max-height: 91dvh;
+  color: var(--ink); background: var(--surface); border: 1px solid var(--edge);
+  border-radius: 18px 18px 0 0; box-shadow: 0 -16px 80px #160d12af; overflow: hidden;
+}
+.panel[open] { display: flex; flex-direction: column; }
+.panel::backdrop { background: #160e14ba; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; padding: 9px 16px; }
+.panel-head h2 { margin: 0 0 0 3px; font-size: 1.3rem; }
+.close-button {
+  display: grid; place-items: center; padding: 0; width: 44px; height: 44px; border: 0; border-radius: 9px;
+  background: #4a3333; font-size: 1.6rem; line-height: 1;
+}
+.panel-tabs { display: flex; margin: 0 16px; border-bottom: 1px solid var(--edge); }
+.panel-tabs button { flex: 1; background: transparent; border: 0; min-height: 45px; padding: 7px; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 700; }
+.panel-tabs [aria-selected="true"] { border-bottom-color: var(--gold); color: var(--gold); }
+.panel-content { overflow: auto; overscroll-behavior: contain; min-height: 0; padding: 15px 16px max(18px, env(safe-area-inset-bottom)); }
+.work-detail { padding: 14px; border-radius: 10px; background: #4b322c; border: 1px solid #855840; }
+.work-detail h3 { font-size: 1.125rem; line-height: 1.4; margin: 0; }
+.work-detail p { margin: 8px 0 0; font-size: .875rem; color: #f1d7bc; line-height: 1.55; }
+.work-detail .primary-button { margin-top: 12px; }
+.record-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+.record-grid div { min-width: 0; padding: 7px 10px; background: #352421; border-radius: 7px; }
+.record-grid dt { color: var(--muted); font-size: .8rem; }
+.record-grid dd { margin: 3px 0 0; overflow-wrap: anywhere; font-size: 1.05rem; font-weight: 750; color: #ffe3a8; font-variant-numeric: tabular-nums; }
+.work-list { padding: 0; list-style: none; display: grid; gap: 6px; margin: 12px 0 0; }
+.work-list button {
+  display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px;
+  width: 100%; min-height: 45px; border: 1px solid #61433b; background: #2e1e24; border-radius: 8px;
+}
+.work-list button[aria-pressed="true"] { border-color: #a67552; background: #4b322c; }
+.work-icon { flex: none; width: 1.5em; text-align: center; }
+.work-name { flex: 1; font-weight: 650; line-height: 1.3; font-size: .92rem; min-width: 0; overflow-wrap: anywhere; }
+.primary-button, .secondary-button {
+  min-height: 44px; padding: 7px 13px; border: 1px solid transparent; border-radius: 7px;
+  display: inline-flex; text-align: center; align-items: center; justify-content: center; font-weight: 750;
+  text-decoration: none; font-size: .94rem;
+}
+.primary-button { color: #312014; background: var(--gold); }
+.secondary-button { border-color: #9e7464; background: #382528; color: var(--ink); }
+.save-actions, .review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-actions > *:not([hidden]) { flex: 1 1 126px; }
+.save-description, #import-note { margin: 0 0 14px; color: var(--muted); line-height: 1.6; font-size: .92rem; }
+.import-review { margin-top: 14px; padding: 12px; border: 1px solid #a67552; border-radius: 9px; background: #2e2022; }
+.import-review h3 { margin: 0; font-size: 1rem; }
+.import-review ul { margin: 8px 0 10px; padding-inline-start: 20px; font-size: .9rem; line-height: 1.55; }
+#save-message { margin: 12px 0 0; color: var(--teal); line-height: 1.5; }
+#save-message.error { color: #ffd3a5; }
+.text-button { border: 0; background: transparent; text-decoration: underline; text-underline-offset: .22em; color: var(--gold); min-height: 44px; padding: 6px 0; text-align: left; }
+@media (min-width: 640px) {
+  .warehouse { padding-top: 34px; }
+  .panel { inset: 0; margin: auto; height: fit-content; max-height: 84dvh; border-radius: 16px; }
+}
+@media (max-width: 345px) {
+  .masthead { gap: 6px; }
+  .masthead-icon { width: 30px; height: 30px; }
+}
