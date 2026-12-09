@@ -1,6 +1,7 @@
 import { works } from "./catalog.js";
 import { installRoom } from "./room.js";
 import { preview } from "./settings.js";
+import { version } from "./version.js";
 import {
   applyRestore, backupFile, downloadFile, initializeSample, makeSave, prepareRestore,
   readFile, readRoom, readWork, recoverAtStartup, writeRoom,
@@ -19,6 +20,12 @@ let spaceAfter = 0;
 let pending = null;
 let restoring = false;
 let bubbleTimer;
+
+$("console-version").textContent = `倉庫 v${version}`;
+if (!preview && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js", { scope: "./", type: "module", updateViaCache: "none" })
+    .catch(error => console.warn("倉庫のオフライン準備に失敗しました。", error));
+}
 
 $("save-description").textContent = preview
   ? "このプレビューでは試用データを使います。実際の記録を引き継ぐには、作品と同じGitHub Pages上で倉庫を開いてください。"

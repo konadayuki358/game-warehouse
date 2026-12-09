@@ -6,8 +6,10 @@
   <meta name="theme-color" content="#211518">
   <meta name="robots" content="noindex, nofollow">
   <title>ゆき作ゲーム倉庫(仮)</title>
-  <link rel="stylesheet" href="./style.css?v=0.2.4">
-  <script type="module" src="./app.js?v=0.2.4"></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/warehouse-192.png">
+  <link rel="stylesheet" href="./style.css?v=0.2.5">
+  <script type="module" src="./app.js?v=0.2.5"></script>
 </head>
 <body>
   <main class="warehouse">
@@ -37,7 +39,10 @@
 
   <dialog id="console" class="panel" aria-labelledby="console-title">
     <div class="panel-head">
-      <h2 id="console-title">ゲーム機</h2>
+      <div class="panel-heading">
+        <h2 id="console-title">ゲーム機</h2>
+        <span id="console-version" class="console-version"></span>
+      </div>
       <form method="dialog"><button class="close-button" type="submit" aria-label="閉じる">×</button></form>
     </div>
     <div class="panel-tabs" role="tablist" aria-label="ゲーム機の機能">
