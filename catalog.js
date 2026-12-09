@@ -8,6 +8,14 @@ export const works = [
     "description": "岩を叩いて拳を鍛え、ぶっとび君を空へ！ 飛距離を伸ばしながら、飛行イベント図鑑を埋めよう。"
   },
   {
+    "id": "art-is-explosion",
+    "title": "芸術は爆発だゲーム(仮)",
+    "url": "https://konadayuki358.github.io/art-is-explosion/",
+    "category": "ミニゲーム",
+    "icon": "🎨",
+    "description": "好きな絵を描いたら「爆発！」。色とりどりの火花が散る、お絵描きミニゲーム。"
+  },
+  {
     "id": "chabudai-dopaa",
     "title": "ちゃぶ台、どぱぁ！",
     "url": "https://konadayuki358.github.io/chabudai-dopaa/",
