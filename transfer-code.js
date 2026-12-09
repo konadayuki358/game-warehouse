@@ -32,7 +32,8 @@ export async function readCode(text) {
   if (text.length > maxCodeLength * 1.1) throw new Error(tooLarge);
   const code = text.replace(/\s/g, "");
   if (code.length > maxCodeLength) throw new Error(tooLarge);
-  if (!code.startsWith(prefix) || !code.endsWith(suffix)) throw new Error(invalidCode);
+  if (!code.startsWith(prefix)) throw new Error("この倉庫の引き継ぎコードの形式ではありません。コード全体をコピーし直してください。");
+  if (!code.endsWith(suffix)) throw new Error(invalidCode);
   const payload = code.slice(prefix.length, -suffix.length);
   if (!/^[A-Za-z0-9_-]+$/.test(payload)) throw new Error(invalidCode);
 

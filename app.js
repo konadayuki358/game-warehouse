@@ -17,6 +17,8 @@ const review = $("import-review");
 const codeForm = $("code-form");
 const codeInput = $("code-input");
 const pasteButton = $("paste-code");
+const clipboardButton = $("paste-clipboard");
+const clipboardStatus = $("clipboard-status");
 const formatter = new Intl.NumberFormat("ja-JP");
 let openWork = null;
 let spaceBefore = 0;
@@ -25,6 +27,7 @@ let pending = null;
 let reviewAttempt = 0;
 let restoring = false;
 let copying = false;
+let readingClipboard = false;
 let bubbleTimer;
 
 $("console-version").textContent = `倉庫 v${version}`;
@@ -200,8 +203,8 @@ function clearReview() {
   $("import-summary").replaceChildren();
 }
 
-function showReview(source, changes, trigger) {
-  pending = { source, changes, trigger };
+function showReview(source, changes, trigger, lengthLabel) {
+  pending = { source, changes, trigger, lengthLabel };
   const byTitle = new Map();
   for (const change of changes) {
     byTitle.set(change.title, byTitle.get(change.title) || change.before !== null);
@@ -209,6 +212,8 @@ function showReview(source, changes, trigger) {
   const targets = [...byTitle].map(([title, hasSave]) => textElement("li",
     title + "（" + (hasSave ? "既存データを上書き" : "新規に復元") + "）"));
   $("import-summary").replaceChildren(...targets);
+  $("import-code-count").textContent = lengthLabel ? `読み込んだコード：${lengthLabel}` : "";
+  $("import-code-count").hidden = !lengthLabel;
   $("import-note").textContent = changes.some(change => change.before !== null)
     ? "上書き前の記録は自動でバックアップします。"
     : "復元先に上書きされる記録はありません。";
@@ -216,16 +221,17 @@ function showReview(source, changes, trigger) {
   $("import-title").focus();
 }
 
-async function reviewBackup(read, trigger) {
+async function reviewBackup(read, trigger, lengthLabel) {
   clearReview();
   message("");
   const attempt = reviewAttempt;
   try {
     const source = await read();
-    if (attempt === reviewAttempt && dialog.open) showReview(source, prepareRestore(source), trigger);
+    if (attempt === reviewAttempt && dialog.open) showReview(source, prepareRestore(source), trigger, lengthLabel);
   } catch (error) {
     if (attempt !== reviewAttempt || !dialog.open) return;
-    message(error instanceof DOMException ? "このブラウザの保存データを読み取れませんでした。" : error.message, true);
+    const reason = error instanceof DOMException ? "このブラウザの保存データを読み取れませんでした。" : error.message;
+    message(lengthLabel ? `読み込んだコードは${lengthLabel}です。${reason}` : reason, true);
     $("save-message").focus();
   }
 }
@@ -290,6 +296,7 @@ fileInput.addEventListener("change", () => {
   fileInput.value = "";
   if (!file || restoring) return;
   closeCodeForm();
+  clipboardStatus.hidden = true;
   void reviewBackup(() => readFile(file), $("choose-save"));
 });
 
@@ -326,6 +333,7 @@ $("copy-code").addEventListener("click", async () => {
 pasteButton.addEventListener("click", () => {
   clearReview();
   message("");
+  clipboardStatus.hidden = true;
   if (!codeForm.hidden) {
     closeCodeForm();
     return;
@@ -333,6 +341,45 @@ pasteButton.addEventListener("click", () => {
   codeForm.hidden = false;
   pasteButton.setAttribute("aria-expanded", "true");
   codeInput.focus();
+});
+
+clipboardButton.addEventListener("click", async () => {
+  if (readingClipboard || restoring) return;
+  clearReview();
+  message("");
+  clipboardStatus.hidden = true;
+  codeInput.blur();
+
+  const alternatives = "「コードを貼り付ける」から手動で貼り付けられます。長いコードは「ファイルで引き継ぐ」を使ってください。";
+  if (typeof navigator.clipboard?.readText !== "function") {
+    clipboardStatus.textContent = "このブラウザはクリップボードの直接読み取りに対応していません。" + alternatives;
+    clipboardStatus.hidden = false;
+    return;
+  }
+
+  readingClipboard = true;
+  const attempt = reviewAttempt;
+  let text;
+  try {
+    text = await navigator.clipboard.readText();
+  } catch (error) {
+    if (attempt !== reviewAttempt || !dialog.open) return;
+    const reason = error.name === "NotAllowedError" ? "クリップボードの読み取りが許可されませんでした。" : "クリップボードを読み取れませんでした。";
+    clipboardStatus.textContent = reason + alternatives;
+    clipboardStatus.hidden = false;
+    return;
+  } finally {
+    readingClipboard = false;
+  }
+  if (attempt !== reviewAttempt || !dialog.open) return;
+  const lengthLabel = codeLength(text);
+  if (!text.trim()) {
+    clipboardStatus.textContent = `クリップボードに引き継ぎコードがありません（${lengthLabel}）。コードをコピーしてからもう一度お試しください。`;
+    clipboardStatus.hidden = false;
+    return;
+  }
+  closeCodeForm();
+  void reviewBackup(() => readCode(text), clipboardButton, lengthLabel);
 });
 
 codeInput.addEventListener("input", () => {
@@ -379,6 +426,7 @@ dialog.addEventListener("close", () => {
   $("code-export").hidden = true;
   $("code-output").value = "";
   $("code-copy-status").hidden = true;
+  clipboardStatus.hidden = true;
   message("");
 });
 
@@ -387,14 +435,14 @@ $("apply-save").addEventListener("click", async () => {
   const request = pending;
   const buttons = [
     $("apply-save"), $("cancel-load"), $("choose-save"), $("export-save"),
-    $("copy-code"), pasteButton, $("check-code"), codeInput, dialog.querySelector(".close-button"),
+    $("copy-code"), pasteButton, clipboardButton, $("check-code"), codeInput, dialog.querySelector(".close-button"),
   ];
   restoring = true;
   for (const button of buttons) button.disabled = true;
   try {
     const applied = await applyRestore(request.changes);
     if (!applied) {
-      showReview(request.source, prepareRestore(request.source), request.trigger);
+      showReview(request.source, prepareRestore(request.source), request.trigger, request.lengthLabel);
       message("確認後に記録が更新されました。復元する内容をもう一度確認してください。", true);
       return;
     }

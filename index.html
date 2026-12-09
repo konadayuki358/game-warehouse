@@ -8,8 +8,8 @@
   <title>ゆき作ゲーム倉庫(仮)</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/warehouse-192.png">
-  <link rel="stylesheet" href="./style.css?v=0.2.6">
-  <script type="module" src="./app.js?v=0.2.6"></script>
+  <link rel="stylesheet" href="./style.css?v=0.2.7">
+  <script type="module" src="./app.js?v=0.2.7"></script>
 </head>
 <body>
   <main class="warehouse">
@@ -72,6 +72,8 @@
           <button class="primary-button" id="copy-code" type="button">コードをコピー</button>
           <button class="secondary-button" id="paste-code" type="button" aria-expanded="false" aria-controls="code-form">コードを貼り付ける</button>
         </div>
+        <button class="secondary-button clipboard-action" id="paste-clipboard" type="button">クリップボードから貼り付け</button>
+        <p id="clipboard-status" role="status" hidden></p>
         <p id="code-copy-status" role="status" hidden></p>
         <div id="code-export" class="code-fields" hidden>
           <label for="code-output">コピー用コード <span id="code-output-count"></span></label>
@@ -86,6 +88,7 @@
       </section>
       <div class="import-review" id="import-review" hidden>
         <h3 id="import-title" tabindex="-1">復元するデータ</h3>
+        <p id="import-code-count" class="import-code-count" hidden></p>
         <ul id="import-summary"></ul>
         <p id="import-note"></p>
         <div class="review-actions">

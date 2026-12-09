@@ -136,6 +136,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .secondary-button { border-color: #9e7464; background: #382528; color: var(--ink); }
 .save-actions, .review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .save-actions > button { flex: 1 1 120px; }
+.clipboard-action { width: 100%; margin-top: 8px; }
 .save-description, #import-note { margin: 0 0 14px; color: var(--muted); line-height: 1.6; font-size: .92rem; }
 .transfer-method { padding: 13px; border: 1px solid #855840; border-radius: 10px; background: #2e2022; }
 .transfer-method + .transfer-method { margin-top: 10px; }
@@ -152,6 +153,7 @@ body:has(dialog[open]) { overflow: hidden; }
 #code-copy-status { color: var(--teal); }
 .import-review { margin-top: 14px; padding: 12px; border: 1px solid #a67552; border-radius: 9px; background: #2e2022; }
 .import-review h3 { margin: 0; font-size: 1rem; }
+.import-code-count { margin: 6px 0 0; color: var(--muted); font-size: .875rem; }
 .import-review ul { margin: 8px 0 10px; padding-inline-start: 20px; font-size: .9rem; line-height: 1.55; }
 #save-message { margin: 12px 0 0; color: var(--teal); line-height: 1.5; }
 #save-message.error { color: #ffd3a5; }
