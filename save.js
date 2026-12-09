@@ -145,7 +145,44 @@ export function readRoom() {
   return { ...startPosition };
 }
 
+// These games expose statistics only; they are not added to backup or restore.
+const displayOnlyStats = new Map([
+  ["art-is-explosion", {
+    key: "art-is-explosion.jp.prototype.v1",
+    summary(save) {
+      const pixels = save?.stats?.pixels;
+      return Number.isFinite(pixels) && pixels >= 0 ? [["爆発したピクセル数", pixels, "px"]] : [];
+    },
+  }],
+  ["buttobi-kun", {
+    key: "buttobi-kun.pwa.save.v1",
+    summary(save) {
+      const best = save?.best;
+      if (typeof best !== "string" || !/^[0-9]{1,16000}$/.test(best)) return [];
+      const mm = BigInt(best);
+      const km = mm >= 1000000n;
+      const unit = km ? 1000000n : 1000n;
+      const precision = km ? 1000n : 100n;
+      const rounded = (mm * precision + unit / 2n) / unit;
+      const whole = (rounded / precision).toLocaleString("ja-JP");
+      const fraction = (rounded % precision).toString().padStart(km ? 3 : 2, "0").replace(/0+$/, "");
+      return [["最高飛距離", whole + (fraction ? "." + fraction : ""), km ? "km" : "m"]];
+    },
+  }],
+]);
+
 export function readWork(work) {
+  const display = displayOnlyStats.get(work.id);
+  if (display) {
+    if (preview) return {};
+    if (new URL(work.url).origin !== location.origin) return { reason: "作品と同じサイトで倉庫を開くと記録を表示できます。" };
+    try {
+      const raw = localStorage.getItem(display.key);
+      return raw === null ? {} : { stats: display.summary(JSON.parse(raw)) };
+    } catch {
+      return { reason: "現在の保存データを読み取れませんでした。" };
+    }
+  }
   if (!adapters.has(work.id)) return {};
   const adapter = gameAdapter(work.id);
   if (!adapter) return { reason: "作品と同じサイトで倉庫を開くと記録を引き継げます。" };
