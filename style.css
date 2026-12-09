@@ -105,8 +105,6 @@ body:has(dialog[open]) { overflow: hidden; }
 .panel-content { overflow: auto; overscroll-behavior: contain; min-height: 0; padding: 15px 16px max(18px, env(safe-area-inset-bottom)); }
 .panel:has(#works-pane:not([hidden])) { height: 100%; }
 #works-pane { flex: 1; overflow-anchor: none; }
-#works-pane::before { content: ""; display: block; height: var(--works-space-before, 0px); }
-#works-pane::after { content: ""; display: block; height: var(--works-space-after, 0px); }
 .work-detail { margin-top: 4px; padding: 14px; border-radius: 10px; background: #4b322c; border: 1px solid #855840; }
 .work-detail p { margin: 8px 0 0; font-size: .875rem; color: #f1d7bc; line-height: 1.55; }
 .work-detail p:first-child { margin: 0; }

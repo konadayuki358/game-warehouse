@@ -21,8 +21,6 @@ const clipboardButton = $("paste-clipboard");
 const clipboardStatus = $("clipboard-status");
 const formatter = new Intl.NumberFormat("ja-JP");
 let openWork = null;
-let spaceBefore = 0;
-let spaceAfter = 0;
 let pending = null;
 let reviewAttempt = 0;
 let restoring = false;
@@ -132,33 +130,19 @@ function setWorkOpen(row, expanded) {
   row.detail.hidden = !expanded;
 }
 
-function setWorksScroll(position) {
-  // Keep room to preserve the tapped heading even at either end of the list.
-  const style = getComputedStyle(worksPane);
-  const height = workList.getBoundingClientRect().height + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-  const before = Math.max(0, -position);
-  const after = position > 0 ? Math.max(0, Math.ceil(position + worksPane.clientHeight - height)) : 0;
-  if (before !== spaceBefore) worksPane.style.setProperty("--works-space-before", `${before}px`);
-  if (after !== spaceAfter) worksPane.style.setProperty("--works-space-after", `${after}px`);
-  spaceBefore = before;
-  spaceAfter = after;
-  worksPane.scrollTop = Math.max(0, position);
-}
-
 function toggleWork(row) {
-  const top = row.button.getBoundingClientRect().top;
   if (openWork) setWorkOpen(openWork, false);
   openWork = openWork === row ? null : row;
   if (openWork) setWorkOpen(openWork, true);
-  const movement = row.button.getBoundingClientRect().top - top;
-  setWorksScroll(worksPane.scrollTop + movement - spaceBefore);
-}
 
-worksPane.addEventListener("scroll", () => {
-  if (dialog.open && !worksPane.hidden && (spaceBefore || spaceAfter)) {
-    setWorksScroll(worksPane.scrollTop - spaceBefore);
+  const card = row.button.getBoundingClientRect();
+  const viewport = worksPane.getBoundingClientRect();
+  if (card.top < viewport.top) {
+    worksPane.scrollTop += card.top - viewport.top;
+  } else if (card.bottom > viewport.bottom && card.height <= viewport.height) {
+    worksPane.scrollTop += card.bottom - viewport.bottom;
   }
-}, { passive: true });
+}
 
 function activateTab(tab, focus = false) {
   for (const button of tabs) {
@@ -270,7 +254,7 @@ const room = installRoom({
       refreshBackupLink();
       activateTab(tabs[0]);
       dialog.showModal();
-      setWorksScroll(0);
+      worksPane.scrollTop = 0;
       tabs[0].focus();
     }
   },
