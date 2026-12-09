@@ -135,8 +135,21 @@ body:has(dialog[open]) { overflow: hidden; }
 .primary-button { color: #312014; background: var(--gold); }
 .secondary-button { border-color: #9e7464; background: #382528; color: var(--ink); }
 .save-actions, .review-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.save-actions > *:not([hidden]) { flex: 1 1 126px; }
+.save-actions > button { flex: 1 1 120px; }
 .save-description, #import-note { margin: 0 0 14px; color: var(--muted); line-height: 1.6; font-size: .92rem; }
+.transfer-method { padding: 13px; border: 1px solid #855840; border-radius: 10px; background: #2e2022; }
+.transfer-method + .transfer-method { margin-top: 10px; }
+.transfer-method h3 { margin: 0; font-size: 1rem; }
+.transfer-method p { margin: 6px 0 10px; color: var(--muted); font-size: .875rem; line-height: 1.55; }
+.code-fields { display: grid; justify-items: start; gap: 6px; margin-top: 10px; }
+.code-fields label { font-size: .875rem; }
+.code-fields label span { color: var(--muted); }
+.code-fields textarea {
+  width: 100%; min-width: 0; padding: 8px; border: 1px solid #9e7464; border-radius: 6px;
+  background: #211518; color: var(--ink); font: 1rem/1.4 monospace; overflow-wrap: anywhere; resize: vertical;
+}
+.code-fields p { margin: 0; }
+#code-copy-status { color: var(--teal); }
 .import-review { margin-top: 14px; padding: 12px; border: 1px solid #a67552; border-radius: 9px; background: #2e2022; }
 .import-review h3 { margin: 0; font-size: 1rem; }
 .import-review ul { margin: 8px 0 10px; padding-inline-start: 20px; font-size: .9rem; line-height: 1.55; }

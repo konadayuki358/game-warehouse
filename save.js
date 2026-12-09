@@ -317,9 +317,14 @@ export function backupFile() {
   return previousFile(record.entries.map(([key, before]) => ({ key, before })));
 }
 
-export function downloadFile(data, prefix) {
+export function backupBlob(data) {
   const blob = new Blob([JSON.stringify(data) + "\n"], { type: "application/json" });
   if (blob.size > maxFileBytes) throw new Error("セーブデータが大きすぎます。");
+  return blob;
+}
+
+export function downloadFile(data, prefix) {
+  const blob = backupBlob(data);
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

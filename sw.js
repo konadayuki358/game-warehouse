@@ -12,6 +12,7 @@ const assets = new Map([
   "./room.js",
   "./catalog.js",
   "./save.js",
+  "./transfer-code.js",
   "./game-saves.js",
   "./manifest.webmanifest",
   "./assets/room-compact-entry-mat.webp",

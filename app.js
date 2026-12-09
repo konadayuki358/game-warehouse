@@ -2,6 +2,7 @@ import { works } from "./catalog.js";
 import { installRoom } from "./room.js";
 import { preview } from "./settings.js";
 import { version } from "./version.js";
+import { encodeCode, readCode } from "./transfer-code.js";
 import {
   applyRestore, backupFile, downloadFile, initializeSample, makeSave, prepareRestore,
   readFile, readRoom, readWork, recoverAtStartup, writeRoom,
@@ -13,12 +14,17 @@ const tabs = [$("works-tab"), $("save-tab")];
 const worksPane = $("works-pane");
 const workList = $("work-list");
 const review = $("import-review");
+const codeForm = $("code-form");
+const codeInput = $("code-input");
+const pasteButton = $("paste-code");
 const formatter = new Intl.NumberFormat("ja-JP");
 let openWork = null;
 let spaceBefore = 0;
 let spaceAfter = 0;
 let pending = null;
+let reviewAttempt = 0;
 let restoring = false;
+let copying = false;
 let bubbleTimer;
 
 $("console-version").textContent = `倉庫 v${version}`;
@@ -29,7 +35,7 @@ if (!preview && "serviceWorker" in navigator) {
 
 $("save-description").textContent = preview
   ? "このプレビューでは試用データを使います。実際の記録を引き継ぐには、作品と同じGitHub Pages上で倉庫を開いてください。"
-  : "部屋の位置と、ブラウザに記録がある作品のデータを1つのファイルにまとめます。復元する前に作品を開いているタブを閉じてください。";
+  : "部屋の位置と作品の記録をまとめて引き継げます。復元する前に作品を開いているタブを閉じてください。";
 
 function textElement(tag, text, className) {
   const element = document.createElement(tag);
@@ -188,13 +194,14 @@ function refreshBackupLink() {
 }
 
 function clearReview() {
+  reviewAttempt++;
   pending = null;
   review.hidden = true;
   $("import-summary").replaceChildren();
 }
 
-function showReview(source, changes) {
-  pending = { source, changes };
+function showReview(source, changes, trigger) {
+  pending = { source, changes, trigger };
   const byTitle = new Map();
   for (const change of changes) {
     byTitle.set(change.title, byTitle.get(change.title) || change.before !== null);
@@ -207,6 +214,31 @@ function showReview(source, changes) {
     : "復元先に上書きされる記録はありません。";
   review.hidden = false;
   $("import-title").focus();
+}
+
+async function reviewBackup(read, trigger) {
+  clearReview();
+  message("");
+  const attempt = reviewAttempt;
+  try {
+    const source = await read();
+    if (attempt === reviewAttempt && dialog.open) showReview(source, prepareRestore(source), trigger);
+  } catch (error) {
+    if (attempt !== reviewAttempt || !dialog.open) return;
+    message(error instanceof DOMException ? "このブラウザの保存データを読み取れませんでした。" : error.message, true);
+    $("save-message").focus();
+  }
+}
+
+function closeCodeForm() {
+  codeForm.hidden = true;
+  pasteButton.setAttribute("aria-expanded", "false");
+  codeInput.value = "";
+  $("code-input-count").textContent = "";
+}
+
+function codeLength(code) {
+  return `${formatter.format(code.length)}文字`;
 }
 
 let startupError = false;
@@ -253,38 +285,100 @@ $("export-save").addEventListener("click", () => {
 
 const fileInput = $("save-file");
 $("choose-save").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", async () => {
+fileInput.addEventListener("change", () => {
   const file = fileInput.files[0];
   fileInput.value = "";
   if (!file || restoring) return;
-  clearReview();
-  message("");
-  $("choose-save").disabled = true;
+  closeCodeForm();
+  void reviewBackup(() => readFile(file), $("choose-save"));
+});
+
+$("copy-code").addEventListener("click", async () => {
+  if (copying || restoring) return;
+  copying = true;
+  const status = $("code-copy-status");
+  const output = $("code-output");
+  $("code-export").hidden = true;
+  output.value = "";
+  status.hidden = false;
+  status.textContent = "コードを作成しています…";
   try {
-    const source = await readFile(file);
-    if (dialog.open) showReview(source, prepareRestore(source));
+    const code = await encodeCode(makeSave(room.position));
+    if (!dialog.open) return;
+    output.value = code;
+    $("code-output-count").textContent = codeLength(code);
+    $("code-export").hidden = false;
+    try {
+      await navigator.clipboard.writeText(code);
+      status.textContent = "引き継ぎコードをコピーしました。";
+    } catch {
+      status.textContent = "自動コピーできませんでした。下のコードを全選択してコピーしてください。";
+      output.focus();
+      output.select();
+    }
   } catch (error) {
-    message(error instanceof DOMException ? "このブラウザの保存データを読み取れませんでした。" : error.message, true);
+    status.textContent = error instanceof DOMException ? "コードを作成できませんでした。「ファイルで引き継ぐ」を使ってください。" : error.message;
   } finally {
-    $("choose-save").disabled = false;
+    copying = false;
   }
 });
 
-$("cancel-load").addEventListener("click", () => {
+pasteButton.addEventListener("click", () => {
   clearReview();
-  $("choose-save").focus();
+  message("");
+  if (!codeForm.hidden) {
+    closeCodeForm();
+    return;
+  }
+  codeForm.hidden = false;
+  pasteButton.setAttribute("aria-expanded", "true");
+  codeInput.focus();
 });
+
+codeInput.addEventListener("input", () => {
+  clearReview();
+  message("");
+  $("code-input-count").textContent = codeLength(codeInput.value);
+});
+
+function reviewEnteredCode() {
+  if (restoring || codeForm.hidden || !dialog.open) return;
+  const text = codeInput.value;
+  if (!text.trim()) {
+    message("引き継ぎコードを貼り付けてください。", true);
+    codeInput.focus();
+    return;
+  }
+  void reviewBackup(() => readCode(text), pasteButton);
+}
+
+codeInput.addEventListener("paste", () => requestAnimationFrame(reviewEnteredCode));
+codeForm.addEventListener("submit", event => {
+  event.preventDefault();
+  reviewEnteredCode();
+});
+
+function dismissReview() {
+  const trigger = pending?.trigger;
+  clearReview();
+  trigger?.focus();
+}
+
+$("cancel-load").addEventListener("click", dismissReview);
 dialog.addEventListener("cancel", event => {
   if (restoring) {
     event.preventDefault();
   } else if (pending) {
     event.preventDefault();
-    clearReview();
-    $("choose-save").focus();
+    dismissReview();
   }
 });
 dialog.addEventListener("close", () => {
   clearReview();
+  closeCodeForm();
+  $("code-export").hidden = true;
+  $("code-output").value = "";
+  $("code-copy-status").hidden = true;
   message("");
 });
 
@@ -292,22 +386,23 @@ $("apply-save").addEventListener("click", async () => {
   if (!pending || restoring) return;
   const request = pending;
   const buttons = [
-    $("apply-save"), $("cancel-load"), $("choose-save"), $("export-save"), dialog.querySelector(".close-button"),
+    $("apply-save"), $("cancel-load"), $("choose-save"), $("export-save"),
+    $("copy-code"), pasteButton, $("check-code"), codeInput, dialog.querySelector(".close-button"),
   ];
   restoring = true;
   for (const button of buttons) button.disabled = true;
   try {
     const applied = await applyRestore(request.changes);
     if (!applied) {
-      showReview(request.source, prepareRestore(request.source));
+      showReview(request.source, prepareRestore(request.source), request.trigger);
       message("確認後に記録が更新されました。復元する内容をもう一度確認してください。", true);
       return;
     }
     room.setPosition(request.source.room);
     clearReview();
+    closeCodeForm();
     renderWorks();
     message("復元しました。");
-    $("choose-save").focus();
   } catch (error) {
     clearReview();
     message(error instanceof DOMException ? "保存中に問題が起きました。復元は完了していません。" : error.message, true);
@@ -315,7 +410,7 @@ $("apply-save").addEventListener("click", async () => {
     restoring = false;
     for (const button of buttons) button.disabled = false;
     refreshBackupLink();
-    if (review.hidden) $("choose-save").focus();
+    if (review.hidden) request.trigger.focus();
   }
 });
 

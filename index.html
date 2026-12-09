@@ -8,8 +8,8 @@
   <title>ゆき作ゲーム倉庫(仮)</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/warehouse-192.png">
-  <link rel="stylesheet" href="./style.css?v=0.2.5">
-  <script type="module" src="./app.js?v=0.2.5"></script>
+  <link rel="stylesheet" href="./style.css?v=0.2.6">
+  <script type="module" src="./app.js?v=0.2.6"></script>
 </head>
 <body>
   <main class="warehouse">
@@ -47,7 +47,7 @@
     </div>
     <div class="panel-tabs" role="tablist" aria-label="ゲーム機の機能">
       <button id="works-tab" role="tab" aria-selected="true" aria-controls="works-pane" type="button">作品一覧</button>
-      <button id="save-tab" role="tab" aria-selected="false" aria-controls="save-pane" tabindex="-1" type="button">セーブ・ロード</button>
+      <button id="save-tab" role="tab" aria-selected="false" aria-controls="save-pane" tabindex="-1" type="button">データ引き継ぎ</button>
     </div>
 
     <section class="panel-content" id="works-pane" role="tabpanel" aria-labelledby="works-tab">
@@ -56,11 +56,34 @@
 
     <section class="panel-content" id="save-pane" role="tabpanel" aria-labelledby="save-tab" hidden>
       <p id="save-description" class="save-description"></p>
-      <div class="save-actions">
-        <button class="primary-button" id="export-save" type="button">まとめてセーブ</button>
-        <button class="secondary-button" id="choose-save" type="button">まとめてロード</button>
-        <input id="save-file" type="file" accept=".json,application/json" hidden>
-      </div>
+      <section class="transfer-method" aria-labelledby="file-method-title">
+        <h3 id="file-method-title">ファイルで引き継ぐ</h3>
+        <p>バックアップファイル（.json）を保存し、引き継ぎ先でそのファイルを選びます。</p>
+        <div class="save-actions">
+          <button class="primary-button" id="export-save" type="button">ファイルを保存</button>
+          <button class="secondary-button" id="choose-save" type="button">ファイルを選ぶ</button>
+          <input id="save-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </section>
+      <section class="transfer-method" aria-labelledby="code-method-title">
+        <h3 id="code-method-title">コードで引き継ぐ</h3>
+        <p>引き継ぎコードをコピーし、引き継ぎ先で貼り付けます。</p>
+        <div class="save-actions">
+          <button class="primary-button" id="copy-code" type="button">コードをコピー</button>
+          <button class="secondary-button" id="paste-code" type="button" aria-expanded="false" aria-controls="code-form">コードを貼り付ける</button>
+        </div>
+        <p id="code-copy-status" role="status" hidden></p>
+        <div id="code-export" class="code-fields" hidden>
+          <label for="code-output">コピー用コード <span id="code-output-count"></span></label>
+          <textarea id="code-output" rows="3" readonly spellcheck="false" translate="no"></textarea>
+          <p>保存先に貼れない長さの場合は「ファイルで引き継ぐ」を使ってください。</p>
+        </div>
+        <form id="code-form" class="code-fields" hidden>
+          <label for="code-input">引き継ぎコード <span id="code-input-count"></span></label>
+          <textarea id="code-input" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+          <button class="secondary-button" id="check-code" type="submit">内容を確認</button>
+        </form>
+      </section>
       <div class="import-review" id="import-review" hidden>
         <h3 id="import-title" tabindex="-1">復元するデータ</h3>
         <ul id="import-summary"></ul>
@@ -70,7 +93,7 @@
           <button class="secondary-button" id="cancel-load" type="button">キャンセル</button>
         </div>
       </div>
-      <p id="save-message" role="status" aria-live="polite" hidden></p>
+      <p id="save-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
       <button id="download-backup" class="text-button" type="button" hidden>復元前のバックアップを保存</button>
     </section>
   </dialog>
