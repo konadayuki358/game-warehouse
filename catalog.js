@@ -1,5 +1,13 @@
 export const works = [
   {
+    "id": "buttobi-kun",
+    "title": "ぶっとべ！ぶっとび君！",
+    "url": "https://konadayuki358.github.io/buttobi-kun/",
+    "category": "ミニゲーム",
+    "icon": "👊",
+    "description": "岩を叩いて拳を鍛え、ぶっとび君を空へ！ 飛距離を伸ばしながら、飛行イベント図鑑を埋めよう。"
+  },
+  {
     "id": "chabudai-dopaa",
     "title": "ちゃぶ台、どぱぁ！",
     "url": "https://konadayuki358.github.io/chabudai-dopaa/",
