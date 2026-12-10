@@ -109,6 +109,7 @@ export const works = [
   },
   {
     "id": "VoidPunchRPG",
+    "publishedAfter": "iwakudaki",
     "title": "Void Punch RPG",
     "url": "https://konadayuki358.github.io/VoidPunchRPG/",
     "category": "RPG",

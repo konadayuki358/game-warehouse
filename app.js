@@ -137,23 +137,34 @@ function createWorkRow(work) {
 
 const workRows = works.map(createWorkRow);
 
-function reorderWorks() {
-  const lastPlayed = new Map();
-  if (workOrder === "played") {
-    for (const { work } of workRows) {
-      const saved = Number(readPreference(playKey(work.id)));
-      lastPlayed.set(work.id, Math.max(playHistory.get(work.id) ?? 0, Number.isSafeInteger(saved) ? saved : 0));
-    }
-  }
+function publicationOrder(oldestFirst) {
   const rows = [...workRows].sort((a, b) => {
-    const recent = (lastPlayed.get(b.work.id) ?? 0) - (lastPlayed.get(a.work.id) ?? 0);
-    if (recent) return recent;
     const left = a.work.publishedAt;
     const right = b.work.publishedAt;
     // Equal or unknown dates keep the catalog order within their group.
     if (!left || !right) return Number(Boolean(right)) - Number(Boolean(left));
-    return workOrder === "oldest" ? left.localeCompare(right) : right.localeCompare(left);
+    return oldestFirst ? left.localeCompare(right) : right.localeCompare(left);
   });
+  for (const row of workRows) {
+    if (!row.work.publishedAfter) continue;
+    const anchor = workRows.find(({ work }) => work.id === row.work.publishedAfter);
+    if (!anchor || anchor === row) continue;
+    rows.splice(rows.indexOf(row), 1);
+    rows.splice(rows.indexOf(anchor) + (oldestFirst ? 1 : 0), 0, row);
+  }
+  return rows;
+}
+
+function reorderWorks() {
+  const rows = publicationOrder(workOrder === "oldest");
+  if (workOrder === "played") {
+    const lastPlayed = new Map();
+    for (const { work } of workRows) {
+      const saved = Number(readPreference(playKey(work.id)));
+      lastPlayed.set(work.id, Math.max(playHistory.get(work.id) ?? 0, Number.isSafeInteger(saved) ? saved : 0));
+    }
+    rows.sort((a, b) => lastPlayed.get(b.work.id) - lastPlayed.get(a.work.id));
+  }
   const focused = document.activeElement;
   for (const [index, row] of rows.entries()) {
     const current = workList.children[index] ?? null;
