@@ -138,21 +138,16 @@ function createWorkRow(work) {
 const workRows = works.map(createWorkRow);
 
 function publicationOrder(oldestFirst) {
-  const rows = [...workRows].sort((a, b) => {
+  return [...workRows].sort((a, b) => {
+    const leftRank = a.work.publicationRank ?? Infinity;
+    const rightRank = b.work.publicationRank ?? Infinity;
+    if (leftRank !== rightRank) return oldestFirst ? leftRank - rightRank : rightRank - leftRank;
     const left = a.work.publishedAt;
     const right = b.work.publishedAt;
     // Equal or unknown dates keep the catalog order within their group.
     if (!left || !right) return Number(Boolean(right)) - Number(Boolean(left));
     return oldestFirst ? left.localeCompare(right) : right.localeCompare(left);
   });
-  for (const row of workRows) {
-    if (!row.work.publishedAfter) continue;
-    const anchor = workRows.find(({ work }) => work.id === row.work.publishedAfter);
-    if (!anchor || anchor === row) continue;
-    rows.splice(rows.indexOf(row), 1);
-    rows.splice(rows.indexOf(anchor) + (oldestFirst ? 1 : 0), 0, row);
-  }
-  return rows;
 }
 
 function reorderWorks() {

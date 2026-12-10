@@ -109,7 +109,7 @@ export const works = [
   },
   {
     "id": "VoidPunchRPG",
-    "publishedAfter": "iwakudaki",
+    "publicationRank": 2,
     "title": "Void Punch RPG",
     "url": "https://konadayuki358.github.io/VoidPunchRPG/",
     "category": "RPG",
@@ -118,7 +118,7 @@ export const works = [
   },
   {
     "id": "iwakudaki",
-    "publishedAt": "2026-08-28T10:03:14Z",
+    "publicationRank": 1,
     "title": "岩砕き",
     "url": "https://konadayuki358.github.io/iwakudaki/game.html",
     "category": "クリック",
