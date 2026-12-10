@@ -11,8 +11,14 @@ import {
 const $ = id => document.getElementById(id);
 const dialog = $("console");
 const tabs = [$("works-tab"), $("save-tab")];
-const worksPane = $("works-pane");
+const worksScroll = $("works-scroll");
 const workList = $("work-list");
+const orderButtons = [...$("work-order").querySelectorAll("button")];
+const orderKey = "game-warehouse.work-order.v1";
+const playKey = id => `game-warehouse.last-played.v1.${id}`;
+const playHistory = new Map();
+const savedOrder = readPreference(orderKey);
+let workOrder = orderButtons.some(button => button.dataset.order === savedOrder) ? savedOrder : "newest";
 const review = $("import-review");
 const codeForm = $("code-form");
 const codeInput = $("code-input");
@@ -64,6 +70,30 @@ function recordValue(value, unit) {
   return unit ? `${text} ${unit}` : text;
 }
 
+function readPreference(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writePreference(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Keep the current order and recent plays usable in this session.
+  }
+}
+
+function recordPlay(work) {
+  const time = Date.now();
+  playHistory.set(work.id, time);
+  writePreference(playKey(work.id), String(time));
+  // Let the link open before moving its row in the list.
+  if (workOrder === "played") setTimeout(reorderWorks, 0);
+}
+
 function createWorkRow(work) {
   const item = document.createElement("li");
   const button = document.createElement("button");
@@ -96,6 +126,7 @@ function createWorkRow(work) {
   action.href = work.url;
   if (!preview) action.target = "_blank";
   action.rel = "noopener noreferrer";
+  if (work.category !== "配布") action.addEventListener("click", () => recordPlay(work));
   detail.append(textElement("p", work.description), grid, reason, action);
   item.append(button, detail);
 
@@ -105,7 +136,44 @@ function createWorkRow(work) {
 }
 
 const workRows = works.map(createWorkRow);
-workList.append(...workRows.map(row => row.item));
+
+function reorderWorks() {
+  const lastPlayed = new Map();
+  if (workOrder === "played") {
+    for (const { work } of workRows) {
+      const saved = Number(readPreference(playKey(work.id)));
+      lastPlayed.set(work.id, Math.max(playHistory.get(work.id) ?? 0, Number.isSafeInteger(saved) ? saved : 0));
+    }
+  }
+  const rows = [...workRows].sort((a, b) => {
+    const recent = (lastPlayed.get(b.work.id) ?? 0) - (lastPlayed.get(a.work.id) ?? 0);
+    if (recent) return recent;
+    const left = a.work.publishedAt;
+    const right = b.work.publishedAt;
+    // Equal or unknown dates keep the catalog order within their group.
+    if (!left || !right) return Number(Boolean(right)) - Number(Boolean(left));
+    return workOrder === "oldest" ? left.localeCompare(right) : right.localeCompare(left);
+  });
+  const focused = document.activeElement;
+  for (const [index, row] of rows.entries()) {
+    const current = workList.children[index] ?? null;
+    if (current !== row.item) workList.insertBefore(row.item, current);
+  }
+  if (workList.contains(focused) && focused !== document.activeElement) focused.focus({ preventScroll: true });
+}
+
+for (const button of orderButtons) {
+  button.setAttribute("aria-pressed", String(button.dataset.order === workOrder));
+  button.addEventListener("click", () => {
+    if (button.dataset.order === workOrder) return;
+    workOrder = button.dataset.order;
+    writePreference(orderKey, workOrder);
+    for (const choice of orderButtons) choice.setAttribute("aria-pressed", String(choice === button));
+    reorderWorks();
+    worksScroll.scrollTop = 0;
+  });
+}
+reorderWorks();
 
 function renderWorks() {
   for (const { work, records, grid, reason } of workRows) {
@@ -136,11 +204,11 @@ function toggleWork(row) {
   if (openWork) setWorkOpen(openWork, true);
 
   const card = row.button.getBoundingClientRect();
-  const viewport = worksPane.getBoundingClientRect();
+  const viewport = worksScroll.getBoundingClientRect();
   if (card.top < viewport.top) {
-    worksPane.scrollTop += card.top - viewport.top;
+    worksScroll.scrollTop += card.top - viewport.top;
   } else if (card.bottom > viewport.bottom && card.height <= viewport.height) {
-    worksPane.scrollTop += card.bottom - viewport.bottom;
+    worksScroll.scrollTop += card.bottom - viewport.bottom;
   }
 }
 
@@ -250,18 +318,23 @@ const room = installRoom({
       $("room-bubble").hidden = true;
       if (openWork) setWorkOpen(openWork, false);
       openWork = null;
+      if (workOrder === "played") reorderWorks();
       renderWorks();
       refreshBackupLink();
       activateTab(tabs[0]);
       dialog.showModal();
-      worksPane.scrollTop = 0;
+      worksScroll.scrollTop = 0;
       tabs[0].focus();
     }
   },
 });
 if (startupError) showBubble("ブラウザの保存データを確認できませんでした。");
 
-window.addEventListener("focus", () => { if (dialog.open && !restoring) renderWorks(); });
+window.addEventListener("focus", () => {
+  if (!dialog.open || restoring) return;
+  if (workOrder === "played") reorderWorks();
+  renderWorks();
+});
 window.addEventListener("storage", () => { if (dialog.open && !restoring) renderWorks(); });
 
 $("export-save").addEventListener("click", () => {

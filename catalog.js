@@ -1,6 +1,7 @@
 export const works = [
   {
     "id": "buttobi-kun",
+    "publishedAt": "2026-12-09T06:30:56Z",
     "title": "ぶっとべ！ぶっとび君！",
     "url": "https://konadayuki358.github.io/buttobi-kun/",
     "category": "ミニゲーム",
@@ -9,6 +10,7 @@ export const works = [
   },
   {
     "id": "art-is-explosion",
+    "publishedAt": "2026-12-06T13:03:15Z",
     "title": "芸術は爆発だゲーム(仮)",
     "url": "https://konadayuki358.github.io/art-is-explosion/",
     "category": "ミニゲーム",
@@ -17,6 +19,7 @@ export const works = [
   },
   {
     "id": "chabudai-dopaa",
+    "publishedAt": "2026-12-05T13:17:43Z",
     "title": "ちゃぶ台、どぱぁ！",
     "url": "https://konadayuki358.github.io/chabudai-dopaa/",
     "category": "ミニゲーム",
@@ -25,6 +28,7 @@ export const works = [
   },
   {
     "id": "iwawari-rpg",
+    "publishedAt": "2026-12-03T03:09:48Z",
     "title": "岩割りRPG",
     "url": "https://konadayuki358.github.io/iwawari-rpg/",
     "category": "RPG",
@@ -33,6 +37,7 @@ export const works = [
   },
   {
     "id": "chokusen",
+    "publishedAt": "2026-10-14T03:10:48Z",
     "title": "直線距離ログ。",
     "url": "https://konadayuki358.github.io/chokusen/",
     "category": "ツール",
@@ -41,6 +46,7 @@ export const works = [
   },
   {
     "id": "yurutto2048",
+    "publishedAt": "2026-05-22T04:18:33Z",
     "title": "ゆるっと2048",
     "url": "https://konadayuki358.github.io/yurutto2048/",
     "category": "パズル",
@@ -49,6 +55,7 @@ export const works = [
   },
   {
     "id": "chikalog",
+    "publishedAt": "2026-08-28T08:12:21Z",
     "title": "地下ログ。",
     "url": "https://konadayuki358.github.io/chikalog/",
     "category": "放置",
@@ -57,6 +64,7 @@ export const works = [
   },
   {
     "id": "houchi-kouseki",
+    "publishedAt": "2026-04-30T11:25:01Z",
     "title": "放置鉱石時計",
     "url": "https://konadayuki358.github.io/houchi-kouseki/",
     "category": "放置",
@@ -65,6 +73,7 @@ export const works = [
   },
   {
     "id": "houchi-tokei",
+    "publishedAt": "2026-04-30T08:39:35Z",
     "title": "放置時計",
     "url": "https://konadayuki358.github.io/houchi-tokei/",
     "category": "ツール",
@@ -73,6 +82,7 @@ export const works = [
   },
   {
     "id": "tashizan-clicker",
+    "publishedAt": "2026-04-21T11:45:19Z",
     "title": "足し算クリッカー",
     "url": "https://konadayuki358.github.io/tashizan-clicker/",
     "category": "クリック",
@@ -81,6 +91,7 @@ export const works = [
   },
   {
     "id": "ishikorotsumutsumu",
+    "publishedAt": "2026-04-14T10:37:22Z",
     "title": "石ころ積む積む",
     "url": "https://konadayuki358.github.io/ishikorotsumutsumu/",
     "category": "パズル",
@@ -89,6 +100,7 @@ export const works = [
   },
   {
     "id": "time-marimo",
+    "publishedAt": "2026-04-07T05:57:14Z",
     "title": "Time Marimo",
     "url": "https://konadayuki358.github.io/time-marimo/",
     "category": "育成",
@@ -105,6 +117,7 @@ export const works = [
   },
   {
     "id": "iwakudaki",
+    "publishedAt": "2026-08-28T10:03:14Z",
     "title": "岩砕き",
     "url": "https://konadayuki358.github.io/iwakudaki/game.html",
     "category": "クリック",

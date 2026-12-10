@@ -8,8 +8,8 @@
   <title>ゆき作ゲーム倉庫(仮)</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/warehouse-192.png">
-  <link rel="stylesheet" href="./style.css?v=0.2.11">
-  <script type="module" src="./app.js?v=0.2.11"></script>
+  <link rel="stylesheet" href="./style.css?v=0.2.12">
+  <script type="module" src="./app.js?v=0.2.12"></script>
 </head>
 <body>
   <main class="warehouse">
@@ -50,8 +50,15 @@
       <button id="save-tab" role="tab" aria-selected="false" aria-controls="save-pane" tabindex="-1" type="button">データ引き継ぎ</button>
     </div>
 
-    <section class="panel-content" id="works-pane" role="tabpanel" aria-labelledby="works-tab">
-      <ul id="work-list" class="work-list" aria-label="公開作品"></ul>
+    <section id="works-pane" role="tabpanel" aria-labelledby="works-tab">
+      <div class="work-order" id="work-order" role="group" aria-label="作品の並び順">
+        <button type="button" data-order="played" aria-pressed="false">遊んだ順</button>
+        <button type="button" data-order="newest" aria-pressed="true">最新順</button>
+        <button type="button" data-order="oldest" aria-pressed="false">古い順</button>
+      </div>
+      <div class="panel-content" id="works-scroll">
+        <ul id="work-list" class="work-list" aria-label="公開作品"></ul>
+      </div>
     </section>
 
     <section class="panel-content" id="save-pane" role="tabpanel" aria-labelledby="save-tab" hidden>
