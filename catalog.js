@@ -1,5 +1,14 @@
 export const works = [
   {
+    "id": "yokai-pocchan-castle",
+    "publishedAt": "2026-12-13T08:14:57Z",
+    "title": "妖怪ぽちゃん城",
+    "url": "https://konadayuki358.github.io/yokai-pocchan-castle/",
+    "category": "タワーディフェンス",
+    "icon": "🏯",
+    "description": "お城の堀に妖怪がぽちゃん！ 防衛設備を並べたり、百鬼夜行・千鬼夜行をのんびり眺めたり。"
+  },
+  {
     "id": "buttobi-kun",
     "publishedAt": "2026-12-09T06:30:56Z",
     "title": "ぶっとべ！ぶっとび君！",

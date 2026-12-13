@@ -142,7 +142,26 @@ function duration(seconds) {
   return `${hours}時間${pad(Math.floor(seconds / 60) % 60)}分${pad(seconds % 60)}秒`;
 }
 
+const yokaiCount = value => Number.isSafeInteger(value) && value >= 0;
+const yokaiTypes = ["bow", "rock", "lamp", "star", "match"];
+const yokaiDevice = value => isObject(value) && yokaiTypes.includes(value.type)
+  && yokaiCount(value.lv) && value.lv > 0
+  && (value.enabled === undefined || typeof value.enabled === "boolean")
+  && (value.go === undefined || (finite(value.go) && value.go <= 1));
+const yokaiSave = objectSave(value => finite(value.power)
+  && Array.isArray(value.board) && value.board.length === 64
+  && value.board.every(item => item === null || yokaiDevice(item))
+  && Array.isArray(value.stored) && value.stored.every(yokaiDevice)
+  && isObject(value.stats) && yokaiCount(value.stats.total) && yokaiCount(value.stats.parades)
+  && isObject(value.stats.by) && fields(value.stats.by, ["moat", "lightning", "gear"], yokaiCount)
+  && Object.values(value.stats.by).reduce((sum, count) => sum + count, 0) === value.stats.total
+  && Array.isArray(value.stats.species) && value.stats.species.length === 30
+  && value.stats.species.every(row => isObject(row) && fields(row, ["moat", "lightning", "gear"], yokaiCount)));
+
 export const otherSaves = new Map([
+  ["yokai-pocchan-castle", singleSave("yokai-pocchan-castle:save:v1", yokaiSave, {
+    summary: save => [["迎えた妖怪", save.stats.total, "匹"]],
+  })],
   ["iwawari-rpg", multiSave({ [iwawariKey]: stoneRpg, [iwawariKey + ":previous"]: stoneRpg }, {
     lock: iwawariKey + ":player",
     readForDisplay: readStoneRpgForDisplay,
