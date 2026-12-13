@@ -30,6 +30,7 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     await cache.addAll([...assets.values()].map(url => new Request(url, { cache: "reload", redirect: "error" })));
+    await self.skipWaiting();
   })());
 });
 
