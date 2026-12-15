@@ -1,5 +1,14 @@
 export const works = [
   {
+    "id": "little-onsen",
+    "publishedAt": "2026-12-15T13:43:12Z",
+    "title": "小さな温泉郷",
+    "url": "https://konadayuki358.github.io/little-onsen/",
+    "category": "眺める",
+    "icon": "♨️",
+    "description": "雪山の露天風呂に、動物たちがふらり。湯けむりと一緒に、のんびり眺めるだけ。"
+  },
+  {
     "id": "yokai-pocchan-castle",
     "publishedAt": "2026-12-13T08:14:57Z",
     "title": "妖怪ぽちゃん城",
