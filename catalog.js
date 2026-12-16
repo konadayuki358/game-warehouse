@@ -1,5 +1,14 @@
 export const works = [
   {
+    "id": "forest-weeding",
+    "publishedAt": "2026-12-16T12:34:14Z",
+    "title": "森de草抜き",
+    "url": "https://konadayuki358.github.io/forest-weeding/",
+    "category": "草抜き",
+    "icon": "🌱",
+    "description": "草をなぞってスーッと抜くと、プランターに花が咲く。虹の鉢が出たら、森はフィーバー！"
+  },
+  {
     "id": "little-onsen",
     "publishedAt": "2026-12-15T13:43:12Z",
     "title": "小さな温泉郷",

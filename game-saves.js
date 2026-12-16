@@ -158,7 +158,13 @@ const yokaiSave = objectSave(value => finite(value.power)
   && Array.isArray(value.stats.species) && value.stats.species.length === 30
   && value.stats.species.every(row => isObject(row) && fields(row, ["moat", "lightning", "gear"], yokaiCount)));
 
+const forestWeedingSave = objectSave(value => fields(value, ["round", "pulled", "bloomed", "festivalEnd"], yokaiCount)
+  && ["weeds", "flowers", "cleared", "rareBlooms", "specialPots"].every(key => Array.isArray(value[key])));
+
 export const otherSaves = new Map([
+  ["forest-weeding", singleSave("forest-weeding-v1", forestWeedingSave, {
+    summary: save => [["抜いた雑草の数", save.pulled, "本"]],
+  })],
   ["yokai-pocchan-castle", singleSave("yokai-pocchan-castle:save:v1", yokaiSave, {
     summary: save => [["迎えた妖怪", save.stats.total, "匹"]],
   })],
