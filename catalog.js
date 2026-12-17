@@ -1,5 +1,14 @@
 export const works = [
   {
+    "id": "magic-crafting-tower",
+    "publishedAt": "2026-12-17T11:18:43Z",
+    "title": "魔法作りの塔",
+    "url": "https://konadayuki358.github.io/magic-crafting-tower/",
+    "category": "タワーディフェンス",
+    "icon": "🔮",
+    "description": "光の球や花火、手描きの軌道を組み合わせて、自分だけの魔法を作ろう。塔で魔物のラッシュに挑戦！"
+  },
+  {
     "id": "forest-weeding",
     "publishedAt": "2026-12-16T12:34:14Z",
     "title": "森de草抜き",

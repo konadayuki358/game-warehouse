@@ -161,7 +161,55 @@ const yokaiSave = objectSave(value => finite(value.power)
 const forestWeedingSave = objectSave(value => fields(value, ["round", "pulled", "bloomed", "festivalEnd"], yokaiCount)
   && ["weeds", "flowers", "cleared", "rareBlooms", "specialPots"].every(key => Array.isArray(value[key])));
 
+const towerBattleKey = "magic-crafting-tower:battle:v1";
+const towerLoadoutKey = "magic-crafting-tower:spell:loadout:v2";
+const towerSetsKey = "magic-crafting-tower:spell:my-sets:v1";
+const towerLastStage = (26 + 26 ** 2 + 26 ** 3) * 10 - 1;
+const stageIndex = n => Number.isInteger(n) && n >= 0 && n <= towerLastStage;
+const towerCounter = (n, max) => typeof n === "string" && n.length <= max && /^\d+$/.test(n);
+function validateTowerBattle(value) {
+  requireData(isObject(value) && plainKeys(value)
+    && fields(value, ["power", "damage"], n => towerCounter(n, 54846))
+    && fields(value, ["magic", "moat"], n => towerCounter(n, 400))
+    && stageIndex(value.furthest) && stageIndex(value.selected) && value.selected <= value.furthest
+    && (value.cleared === -1 || stageIndex(value.cleared) && value.cleared <= value.furthest)
+    && isObject(value.monsters) && safeJSON(value.monsters)
+    && Object.values(value.monsters).every(c => isObject(c) && fields(c, ["magic", "moat"], n => towerCounter(n, 400))));
+  return value;
+}
+const isTowerLoadout = value => Array.isArray(value) && value.length === 5 &&
+  value.every(spell => isObject(spell) && ["blue", "purple", "pink", "gold", "mint"].includes(spell.color)
+    && Array.isArray(spell.modules) && spell.modules.length === 5
+    && spell.modules.every(m => m === null || isObject(m) && typeof m.type === "string"
+      && typeof m.amount === "number" && m.amount >= 10 && m.amount <= 100));
+function validateTowerLoadout(value) {
+  requireData(safeJSON(value) && isTowerLoadout(value));
+  return value;
+}
+function validateTowerSets(value) {
+  requireData(safeJSON(value) && Array.isArray(value) && value.length === 5
+    && value.every(v => v === null || isTowerLoadout(v)));
+  return value;
+}
+function formatTowerStage(stage) {
+  let floor = Math.floor(stage / 10) + 1;
+  let prefix = "";
+  while (floor) {
+    floor--;
+    prefix = String.fromCharCode(65 + floor % 26) + prefix;
+    floor = Math.floor(floor / 26);
+  }
+  return prefix + "-" + (stage % 10 + 1);
+}
+
 export const otherSaves = new Map([
+  ["magic-crafting-tower", multiSave({
+    [towerBattleKey]: validateTowerBattle,
+    [towerLoadoutKey]: validateTowerLoadout,
+    [towerSetsKey]: validateTowerSets,
+  }, {
+    summary: save => [["到達点", formatTowerStage(save[towerBattleKey]?.furthest ?? 0)]],
+  })],
   ["forest-weeding", singleSave("forest-weeding-v1", forestWeedingSave, {
     summary: save => [["抜いた雑草の数", save.pulled, "本"]],
   })],
