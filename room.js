@@ -1,4 +1,4 @@
-import { avatarUrl, defaultAvatar, getAvatar } from "./avatars.js";
+import { avatars, avatarFrame, avatarSheetUrl, defaultAvatar, getAvatar } from "./avatars.js";
 
 const WIDTH = 1383;
 const HEIGHT = 1536;
@@ -193,7 +193,7 @@ export function installRoom({ initial, initialAvatar = defaultAvatar, onStop, on
       const image = new Image();
       sprites.set(definition.id, image);
       image.onload = () => { if (selectedAvatar.id === definition.id) render(); };
-      image.src = avatarUrl(definition);
+      image.src = avatarSheetUrl(definition);
     }
     return sprites.get(definition.id);
   }
@@ -207,14 +207,8 @@ export function installRoom({ initial, initialAvatar = defaultAvatar, onStop, on
     avatar.style.transform = "translate(-50%, -" + (100 * foot / height) + "%)";
   }
   function drawSelected(step) {
-    // The original 32-pixel character keeps its existing four-direction walk cycle.
-    if (selectedAvatar.id === defaultAvatar) {
-      canvasSize(30, 33);
-      drawAvatar(avatar, direction, step);
-      return;
-    }
     const image = loadSprite(selectedAvatar);
-    if (!image.complete || !image.naturalWidth) {
+    if (!image.complete || image.naturalWidth !== selectedAvatar.size * 4 || image.naturalHeight !== selectedAvatar.size) {
       canvasSize(30, 33);
       drawAvatar(avatar, direction, step);
       return;
@@ -228,11 +222,17 @@ export function installRoom({ initial, initialAvatar = defaultAvatar, onStop, on
     ctx.ellipse(32, 64, 21, 5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.imageSmoothingEnabled = false;
-    const bottom = selectedAvatar.bottom * 64 / selectedAvatar.size;
-    ctx.drawImage(image, 0, 64 - bottom - Math.abs(step) * 2, 64, 64);
+    const frame = avatarFrame(selectedAvatar, direction);
+    const bottom = frame.bottom * 64 / frame.size;
+    ctx.drawImage(image, frame.x, 0, frame.size, frame.size,
+      0, 64 - bottom - Math.abs(step) * 2, 64, 64);
+    avatar.dataset.avatarId = selectedAvatar.id;
+    avatar.dataset.direction = direction;
+    avatar.dataset.spriteFrame = String(frame.index);
   }
   function setAvatar(id) {
     selectedAvatar = getAvatar(id);
+    direction = "down";
     render();
     return selectedAvatar.id;
   }
@@ -316,6 +316,7 @@ export function installRoom({ initial, initialAvatar = defaultAvatar, onStop, on
       y: (event.clientY - bounds.top) * HEIGHT / bounds.height,
     });
   });
+  for (const definition of avatars) loadSprite(definition);
   render();
   return { setPosition, setAvatar, get avatarId() { return selectedAvatar.id; }, get position() { return { ...position }; } };
 }
