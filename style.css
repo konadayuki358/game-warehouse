@@ -171,3 +171,23 @@ body:has(dialog[open]) { overflow: hidden; }
   .masthead { gap: 6px; }
   .masthead-icon { width: 30px; height: 30px; }
 }
+
+
+/* Closet: the approved transparent sprites are displayed without smoothing. */
+.closet-content { padding-top: 4px; }
+.closet-intro { color: var(--muted); margin: 0 0 13px; font-size: .92rem; }
+.closet-content h3 { font-size: .94rem; margin: 12px 0 7px; color: var(--gold); }
+.avatar-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.avatar-originals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.avatar-choice {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  gap: 3px; width: 100%; min-width: 0; padding: 8px 4px 7px;
+  border: 1px solid #8a6652; border-radius: 10px; background: #302126;
+  text-align: center; min-height: 115px;
+}
+.avatar-choice[aria-pressed="true"] { border: 2px solid var(--gold); background: #4b322c; padding: 7px 3px 6px; }
+.avatar-choice img { width: 66px; height: 66px; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
+.avatar-name { font-size: .79rem; font-weight: 700; overflow-wrap: anywhere; line-height: 1.25; }
+.avatar-size { color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.avatar-current { position: absolute; top: 4px; right: 4px; background: var(--gold); color: #312014; font-size: .65rem; font-weight: 800; padding: 2px 5px; border-radius: 7px; }
+@media(max-width: 345px) { .avatar-choice img { width: 56px; height: 56px; } .avatar-name { font-size: .74rem; } }

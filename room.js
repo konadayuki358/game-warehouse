@@ -1,3 +1,5 @@
+import { avatarUrl, defaultAvatar, getAvatar } from "./avatars.js";
+
 const WIDTH = 1383;
 const HEIGHT = 1536;
 // The new bitmap shares the original save coordinate space.
@@ -172,7 +174,7 @@ function drawAvatar(canvas, direction, step) {
   ctx.restore();
 }
 
-export function installRoom({ initial, onStop, onObject }) {
+export function installRoom({ initial, initialAvatar = defaultAvatar, onStop, onObject }) {
   const layer = document.querySelector("#room-layer");
   const avatar = document.querySelector("#avatar");
   const target = document.querySelector("#target-ring");
@@ -184,12 +186,62 @@ export function installRoom({ initial, onStop, onObject }) {
   let frame = 0;
   let lastFrame = 0;
   let footBeat = 0;
+  let selectedAvatar = getAvatar(initialAvatar);
+  const sprites = new Map();
+  function loadSprite(definition) {
+    if (!sprites.has(definition.id)) {
+      const image = new Image();
+      sprites.set(definition.id, image);
+      image.onload = () => { if (selectedAvatar.id === definition.id) render(); };
+      image.src = avatarUrl(definition);
+    }
+    return sprites.get(definition.id);
+  }
+  function canvasSize(width, height) {
+    if (avatar.width !== width || avatar.height !== height) {
+      avatar.width = width;
+      avatar.height = height;
+    }
+    const foot = height === 33 ? 30 : 64;
+    avatar.style.aspectRatio = width + " / " + height;
+    avatar.style.transform = "translate(-50%, -" + (100 * foot / height) + "%)";
+  }
+  function drawSelected(step) {
+    // The original 32-pixel character keeps its existing four-direction walk cycle.
+    if (selectedAvatar.id === defaultAvatar) {
+      canvasSize(30, 33);
+      drawAvatar(avatar, direction, step);
+      return;
+    }
+    const image = loadSprite(selectedAvatar);
+    if (!image.complete || !image.naturalWidth) {
+      canvasSize(30, 33);
+      drawAvatar(avatar, direction, step);
+      return;
+    }
+    // The new PNGs retain their native pixel grid. Keep the same floor anchor.
+    canvasSize(64, 70);
+    const ctx = avatar.getContext("2d");
+    ctx.clearRect(0, 0, 64, 70);
+    ctx.fillStyle = "#4a291b66";
+    ctx.beginPath();
+    ctx.ellipse(32, 64, 21, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.imageSmoothingEnabled = false;
+    const bottom = selectedAvatar.bottom * 64 / selectedAvatar.size;
+    ctx.drawImage(image, 0, 64 - bottom - Math.abs(step) * 2, 64, 64);
+  }
+  function setAvatar(id) {
+    selectedAvatar = getAvatar(id);
+    render();
+    return selectedAvatar.id;
+  }
 
   function render() {
     place(avatar, position);
     const walking = route.length > 0 && !reduce.matches;
     const step = walking ? WALK_STEPS[Math.floor(footBeat / STEP_FRAME_DISTANCE) % WALK_STEPS.length] : 0;
-    drawAvatar(avatar, direction, step);
+    drawSelected(step);
   }
 
   function setPosition(next) {
@@ -265,5 +317,5 @@ export function installRoom({ initial, onStop, onObject }) {
     });
   });
   render();
-  return { setPosition, get position() { return { ...position }; } };
+  return { setPosition, setAvatar, get avatarId() { return selectedAvatar.id; }, get position() { return { ...position }; } };
 }

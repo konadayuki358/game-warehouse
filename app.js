@@ -1,3 +1,4 @@
+import { avatars, avatarUrl, readAvatar, writeAvatar } from "./avatars.js";
 import { works } from "./catalog.js";
 import { installRoom } from "./room.js";
 import { preview } from "./settings.js";
@@ -10,6 +11,56 @@ import {
 
 const $ = id => document.getElementById(id);
 const dialog = $("console");
+const closet = $("closet-dialog");
+const avatarChoices = new Map();
+let selectedAvatar = readAvatar();
+
+function refreshAvatarChoices() {
+  for (const [id, button] of avatarChoices) {
+    const selected = id === selectedAvatar;
+    button.setAttribute("aria-pressed", String(selected));
+    button.querySelector(".avatar-current").hidden = !selected;
+  }
+}
+function openCloset() {
+  $("room-bubble").hidden = true;
+  refreshAvatarChoices();
+  closet.showModal();
+  avatarChoices.get(selectedAvatar)?.focus({ preventScroll: true });
+}
+for (const choice of avatars) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "avatar-choice";
+  button.dataset.avatarId = choice.id;
+  const img = document.createElement("img");
+  img.src = avatarUrl(choice);
+  img.alt = "";
+  img.width = choice.size;
+  img.height = choice.size;
+  img.draggable = false;
+  const label = document.createElement("span");
+  label.className = "avatar-name";
+  label.textContent = choice.name;
+  const size = document.createElement("span");
+  size.className = "avatar-size";
+  size.textContent = choice.size + " × " + choice.size;
+  const current = document.createElement("span");
+  current.className = "avatar-current";
+  current.textContent = "選択中";
+  current.hidden = true;
+  button.append(img, label, size, current);
+  avatarChoices.set(choice.id, button);
+  $(choice.group === "game" ? "avatar-games" : "avatar-originals").append(button);
+  button.addEventListener("click", () => {
+    selectedAvatar = room.setAvatar(choice.id);
+    const saved = writeAvatar(selectedAvatar);
+    refreshAvatarChoices();
+    closet.close();
+    showBubble(saved ? choice.name + "に着替えたよ！" : "着替えたよ！選択の保存はできませんでした。");
+  });
+}
+refreshAvatarChoices();
 const tabs = [$("works-tab"), $("save-tab")];
 const worksScroll = $("works-scroll");
 const workList = $("work-list");
@@ -314,12 +365,13 @@ try {
 initializeSample();
 const room = installRoom({
   initial: readRoom(),
+  initialAvatar: selectedAvatar,
   onStop(position) {
     if (!writeRoom(position)) showBubble("このブラウザに部屋の位置を保存できませんでした。");
   },
   onObject(object) {
     if (object === "door") showBubble("アプデを待ってね");
-    if (object === "closet") showBubble("準備中");
+    if (object === "closet") openCloset();
     if (object === "console") {
       $("room-bubble").hidden = true;
       if (openWork) setWorkOpen(openWork, false);

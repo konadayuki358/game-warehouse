@@ -8,8 +8,8 @@
   <title>ゆき作ゲーム倉庫(仮)</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/warehouse-192.png">
-  <link rel="stylesheet" href="./style.css?v=0.2.18">
-  <script type="module" src="./app.js?v=0.2.18"></script>
+  <link rel="stylesheet" href="./style.css?v=0.2.19">
+  <script type="module" src="./app.js?v=0.2.19"></script>
 </head>
 <body>
   <main class="warehouse">
@@ -32,7 +32,7 @@
     </section>
 
     <p id="room-help" class="room-help">
-      <span>床をタップして移動</span><span class="help-dot" aria-hidden="true"></span><span>ゲーム機をタップして作品を選ぶ</span>
+      <span>床をタップして移動</span><span class="help-dot" aria-hidden="true"></span><span>ゲーム機をタップして作品を選ぶ</span><span class="help-dot" aria-hidden="true"></span><span>クローゼットで着替える</span>
     </p>
     <noscript><p class="script-note">遊ぶには JavaScript を有効にしてください。</p></noscript>
   </main>
@@ -106,6 +106,19 @@
       <p id="save-message" role="status" aria-live="polite" tabindex="-1" hidden></p>
       <button id="download-backup" class="text-button" type="button" hidden>復元前のバックアップを保存</button>
     </section>
+  </dialog>
+  <dialog id="closet-dialog" class="panel closet-panel" aria-labelledby="closet-title">
+    <div class="panel-head">
+      <div class="panel-heading"><h2 id="closet-title">クローゼット</h2></div>
+      <form method="dialog"><button class="close-button" type="submit" aria-label="閉じる">×</button></form>
+    </div>
+    <div class="panel-content closet-content">
+      <p class="closet-intro">好きなアバターを選んでね！</p>
+      <h3>作品キャラクター</h3>
+      <div id="avatar-games" class="avatar-grid" role="group" aria-label="作品キャラクター"></div>
+      <h3>倉庫オリジナル</h3>
+      <div id="avatar-originals" class="avatar-grid avatar-originals" role="group" aria-label="倉庫オリジナル"></div>
+    </div>
   </dialog>
 </body>
 </html>
