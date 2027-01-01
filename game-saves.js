@@ -15,14 +15,14 @@ export function requireData(condition) {
   if (!condition) throw new Error("セーブファイルの形式を確認できませんでした。");
 }
 
-function safeJSON(value, depth = 0) {
+function safeJSON(value, depth = 0, maxArray = 12000) {
   if (value === null || typeof value === "boolean") return true;
   if (typeof value === "number") return Number.isFinite(value);
   if (typeof value === "string") return value.length <= 16000;
   if (depth >= 16) return false;
-  if (Array.isArray(value)) return value.length <= 12000 && value.every(item => safeJSON(item, depth + 1));
+  if (Array.isArray(value)) return value.length <= maxArray && value.every(item => safeJSON(item, depth + 1, maxArray));
   return isObject(value) && plainKeys(value) && Object.keys(value).length <= 1000
-    && Object.values(value).every(item => safeJSON(item, depth + 1));
+    && Object.values(value).every(item => safeJSON(item, depth + 1, maxArray));
 }
 
 function objectSave(check) {
@@ -202,7 +202,58 @@ function formatTowerStage(stage) {
   return prefix + "-" + (stage % 10 + 1);
 }
 
+// Marimo Musou uses three keys, independent from the older Time Marimo.
+const musouKey = "marimo.grow.v1";
+const musouRewardKey = "marimo.rewards.v1";
+const musouPickerKey = "marimo.mode-picker.v1";
+const musouModes = ["bowl","race","brawl","strike","rpg","dragon","dungeon","platformer","business"];
+const musouStats = ["size","power","guard","speed","luck"];
+function musouState(value) {
+  requireData(isObject(value) && safeJSON(value, 0, 50000)
+    && fields(value, musouStats, n => Number.isFinite(n) && n >= 1)
+    && value.size >= 3 && finite(value.at)
+    && ["adventure","dragon","dungeon","platformer","business"].every(k => isObject(value[k]))
+    && Array.isArray(value.business.grid) && value.business.grid.length === 19*15
+    && ["equipment","stock","shelf","buyers","chest","otherRaids"].every(k => Array.isArray(value.business[k])));
+  return value;
+}
+function musouRewards(value) {
+  requireData(Array.isArray(value) && value.length <= 50 && safeJSON(value)
+    && value.every(r => isObject(r) && ["home",...musouModes].includes(r.mode)
+      && typeof r.title === "string" && typeof r.detail === "string" && finite(r.at)
+      && isObject(r.gained) && fields(r.gained,musouStats,finite)));
+  return value;
+}
+function musouPicker(value) {
+  requireData(isObject(value) && safeJSON(value) && ["recent","favorites"].every(k =>
+    Array.isArray(value[k]) && value[k].length <= musouModes.length
+      && value[k].every(m => musouModes.includes(m)) && new Set(value[k]).size === value[k].length));
+  return value;
+}
+function musouDiameter(cm) {
+  const [amount, unit] = cm >= 100000 ? [cm/100000,"km"] : cm >= 100 ? [cm/100,"m"] : [cm,"cm"];
+  const digits = unit === "cm" ? 1 : unit === "m" ? 3 : 5;
+  return [amount.toLocaleString("ja-JP",{maximumFractionDigits:digits}),unit];
+}
+
 export const otherSaves = new Map([
+  ["marimo-musou", multiSave({
+    [musouKey]: musouState,
+    [musouRewardKey]: musouRewards,
+    [musouPickerKey]: musouPicker,
+  }, {
+    readForDisplay(read) {
+      const raw = read(musouKey); if (raw === null) return null;
+      const value = JSON.parse(raw);
+      requireData(isObject(value) && Number.isFinite(value.size) && value.size >= 3);
+      return {[musouKey]: value};
+    },
+    summary(save) {
+      if (!save[musouKey]) return [];
+      const [value,unit] = musouDiameter(save[musouKey].size);
+      return [["最大直径",value,unit]];
+    },
+  })],
   ["magic-crafting-tower", multiSave({
     [towerBattleKey]: validateTowerBattle,
     [towerLoadoutKey]: validateTowerLoadout,

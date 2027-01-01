@@ -6,7 +6,7 @@ import { isObject, otherSaves, requireData, singleSave } from "./game-saves.js";
 const ROOM_KEY = "game-warehouse.room.v1";
 const BACKUP_KEY = "game-warehouse.before-restore.v1";
 const FORMAT = "konadayuki.game-warehouse";
-export const maxFileBytes = 1024 * 1024;
+export const maxFileBytes = 4 * 1024 * 1024;
 
 const chabudaiId = "chabudai-dopaa";
 const chabudaiKey = "chabudai-dopaa.save.v1";

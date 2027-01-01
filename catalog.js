@@ -1,5 +1,14 @@
 export const works = [
   {
+    "id": "marimo-musou",
+    "publishedAt": "2027-01-01T11:24:01Z",
+    "title": "マリモ無双",
+    "url": "https://konadayuki358.github.io/marimo-musou/",
+    "category": "育成",
+    "icon": "🟢",
+    "description": "小さなマリモを育てて巨大化！ ボウリング、乱闘、RPG、竜討伐、ダンジョン探索や商店経営など9種類の遊びを楽しめます。"
+  },
+  {
     "id": "magic-crafting-tower",
     "publishedAt": "2026-12-17T11:18:43Z",
     "title": "魔法作りの塔",
