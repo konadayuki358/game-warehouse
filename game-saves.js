@@ -206,7 +206,7 @@ function formatTowerStage(stage) {
 const musouKey = "marimo.grow.v1";
 const musouRewardKey = "marimo.rewards.v1";
 const musouPickerKey = "marimo.mode-picker.v1";
-const musouModes = ["bowl","race","brawl","strike","rpg","dragon","dungeon","platformer","business"];
+const musouModes = ["bowl","race","brawl","strike","rpg","dragon","dungeon","platformer","business","baba","solitaire","breaker"];
 const musouStats = ["size","power","guard","speed","luck"];
 function musouState(value) {
   requireData(isObject(value) && safeJSON(value, 0, 50000)
